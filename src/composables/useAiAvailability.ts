@@ -11,9 +11,14 @@ let started = false;
 export function useAiAvailability() {
   if (!started) {
     started = true;
-    void aiEnabled().then((enabled) => {
-      available.value = enabled;
-    });
+    try {
+      void aiEnabled().then((enabled) => {
+        available.value = enabled;
+      });
+    } catch {
+      // 探测本身抛错（极旧浏览器）时按不可用处理，不能让组件 setup 中断
+      available.value = false;
+    }
   }
   return { aiAvailable: available };
 }

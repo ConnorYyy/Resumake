@@ -144,6 +144,12 @@ HSTS **没有** 加 `preload`：它需要向浏览器厂商提交名单，且移
 
 功能使用计数（"编辑器被打开" / "PDF 被导出"）由 `worker/index.ts` 处理：前端以 `POST /api/event/<事件名>` 的形式发送，Worker 校验白名单后返回 204，**请求本身即被 Cloudflare 边缘统计记录**。只上报事件名，**不含简历内容、Cookie 或任何身份标识**，数据留在自己的 Cloudflare 账号内，不经过第三方，也不需要数据库。前端发送逻辑见 `src/services/usage.ts`，本地开发（非 PROD）不发送。想关闭：移除 `trackUsage()` 调用即可（Worker 中没有命中事件路径时会照常回落静态资源）。
 
+## 浏览器兼容
+
+目标为 **Chrome 91+ / Safari 15+**。构建时 `build.target` 固定为这两个版本（`vite.config.ts`），并由 `src/polyfills.ts` 补上它们缺少的运行时 API（`Object.hasOwn`、`Array.prototype.at`、`findLast` 等）。Monaco 的 css/html worker 不经过主插件管线，由 `vite.config.ts` 里的 `monacoWorkerPolyfills` 插件单独注入同一份 polyfill。
+
+Safari 15～16.3 不支持正则 lookbehind，而 Monaco 内部依赖它，因此这些浏览器打开「高级编辑」时代码面板会降级为提示；表单编辑、预览与导出 PDF 不受影响。Chrome 91 及以上不受此限制。
+
 ## AI 优化（可选）
 
 编辑器里每个长文本输入框右下角的 `✦ AI` 按钮。**按钮是否显示由运行时探测决定**：前端请求 `GET /api/ai/status`，Worker 配了 key 才返回 `{ enabled: true }`，因此不存在「按钮在但接口没配置」的错位，也不需要重新构建前端。

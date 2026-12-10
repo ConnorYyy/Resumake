@@ -1,7 +1,7 @@
 import * as monaco from 'monaco-editor';
-import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
-import HtmlWorker from 'monaco-editor/language/html/html.worker.js?worker';
-import CssWorker from 'monaco-editor/language/css/css.worker.js?worker';
+import EditorWorker from './workers/editor.worker?worker';
+import HtmlWorker from './workers/html.worker?worker';
+import CssWorker from './workers/css.worker?worker';
 
 (globalThis as unknown as { MonacoEnvironment: unknown }).MonacoEnvironment = {
   getWorker(_workerId: string, label: string): Worker {

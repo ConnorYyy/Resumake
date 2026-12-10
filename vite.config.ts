@@ -37,7 +37,7 @@ const SITEMAP_PAGES = [
   { loc: '/student-resume-template/', priority: '0.6', localized: false, updated: '2026-11-22' },
   { loc: '/one-page-resume-template/', priority: '0.6', localized: false, updated: '2026-11-22' },
   { loc: '/zh/jianli-shengchengqi/', priority: '0.7', localized: false, updated: '2026-10-28' },
-  { loc: '/about/', priority: '0.4', localized: false, updated: '2026-11-24' },
+  { loc: '/about/', priority: '0.6', localized: false, updated: '2026-12-10' },
   { loc: '/privacy/', priority: '0.4', localized: false, updated: '2026-11-24' },
 ];
 
@@ -181,6 +181,25 @@ function aiDevPlugin(apiKey: string | undefined, model: string | undefined): Plu
   };
 }
 
+/**
+ * Monaco 的 css/html 语言服务会在自己的 chunk 里直接 `new Worker(new URL(...))`，
+ * 绕过 `MonacoEnvironment.getWorker`，所以 src/editor/workers 里的包装器覆盖不到它们。
+ * 这里给这两个 worker 入口补一行 polyfill 引入，保证 Chrome 91 / Safari 15 也能加载。
+ */
+function monacoWorkerPolyfills(): Plugin {
+  return {
+    name: 'resumake-monaco-worker-polyfills',
+    enforce: 'pre',
+    transform(code, id) {
+      // 同时覆盖 esm/vs/language/<lang>/ 和 esm/vs/languages/features/<lang>/ 两种布局
+      if (!/monaco-editor[\\/].*[\\/](css|html)\.worker\.js(\?|$)/.test(id)) {
+        return null;
+      }
+      return { code: `import '/src/polyfills.ts';\n${code}`, map: null };
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   // 读取 .env / .env.local 等文件（含不带 VITE_ 前缀的构建期变量，不会进入前端产物）
   const env = loadEnv(mode, '.', '');
@@ -198,6 +217,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       vue(),
+      monacoWorkerPolyfills(),
       seoPlugin(),
       aiDevPlugin(env.OPENCODE_GO_API_KEY, env.AI_MODEL),
       ...(withSentryUpload
@@ -221,7 +241,17 @@ export default defineConfig(({ mode }) => {
           ]
         : []),
     ],
+    // Monaco 的 css/html 语言服务 worker 走单独的 worker 构建，
+    // 主插件列表里的 transform 不会作用到它们，需要单独挂一次。
+    worker: {
+      plugins: () => [monacoWorkerPolyfills()],
+    },
     build: {
+      // 兼容 Chrome 91 / Safari 15：Vite 8 默认 target 是 baseline-widely-available，
+      // 会把 class static block 等较新语法原样保留。Monaco 等懒加载 chunk 一旦带这些
+      // 语法，旧浏览器动态 import 时会直接解析失败（Sentry RESUMAKE-WEB-5:
+      // Unexpected token '{'）。这里显式降到两个目标浏览器。
+      target: ['chrome91', 'safari15'],
       chunkSizeWarningLimit: 4000,
       sourcemap: withSentryUpload ? 'hidden' : false,
       rolldownOptions: {

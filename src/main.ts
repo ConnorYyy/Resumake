@@ -1,3 +1,5 @@
+// 必须最先引入：给 Chrome 91 / Safari 15 补运行时 API，Vue / Sentry / Monaco 都依赖它
+import './polyfills';
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import App from './App.vue';

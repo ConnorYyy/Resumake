@@ -145,6 +145,7 @@ export const zhCN: Messages = {
   'code.detached': '你在“高级编辑”中修改过页面，所以“填写内容”中的改动暂时不会显示在预览中。需要时可点击“恢复为表单内容”。',
   'code.photoHint': '照片会显示为 {photo}，请保留这段文字，导出时会自动换成你的照片。',
   'code.cssHint': '这里的设置会覆盖模板的默认外观，并同时作用于预览和导出的文件。外部图片和字体无法使用。',
+  'code.unsupported': '当前浏览器不支持代码编辑器，请使用“填写内容”编辑；表单编辑和导出 PDF 不受影响。',
 
   'form.detached': '你在“高级编辑”中修改过页面，“填写内容”中的改动暂时不会显示在预览中。',
   'form.basicInfo': '基本信息',
@@ -377,6 +378,7 @@ export const enUS: Messages = {
   'code.detached': 'You edited the page in Advanced, so changes in "Edit content" will not show in the preview for now. Click "Restore form content" to bring them back.',
   'code.photoHint': 'The photo appears as {photo}. Keep this text; it will be replaced with your photo when you export.',
   'code.cssHint': 'These settings override the template look in the preview and the exported file. External images and fonts cannot be used.',
+  'code.unsupported': 'This browser does not support the code editor. Use "Edit content" instead; form editing and PDF export still work.',
 
   'form.detached': 'You edited the page in Advanced, so changes made here will not show in the preview for now.',
   'form.basicInfo': 'Basic info',

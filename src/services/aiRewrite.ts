@@ -35,9 +35,27 @@ export interface AiRewriteResult {
  */
 let statusPromise: Promise<boolean> | null = null;
 
+/**
+ * 兼容旧浏览器的超时信号。
+ *
+ * `AbortSignal.timeout` 直到 Chrome 103 / Safari 16 / Firefox 100 才提供，
+ * 旧浏览器直接调用会抛 `TypeError`（Sentry RESUMAKE-WEB-4），并可能中断组件 setup。
+ * 这里统一降级到 `AbortController` + `setTimeout`；两者都没有时返回 undefined，
+ * 让请求按无超时处理，至少不影响主流程。
+ */
+function timeoutSignal(ms: number): AbortSignal | undefined {
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    return AbortSignal.timeout(ms);
+  }
+  if (typeof AbortController === 'undefined') return undefined;
+  const controller = new AbortController();
+  setTimeout(() => controller.abort(), ms);
+  return controller.signal;
+}
+
 export function aiEnabled(): Promise<boolean> {
   if (!statusPromise) {
-    statusPromise = fetch('/api/ai/status', { signal: AbortSignal.timeout(5_000) })
+    statusPromise = fetch('/api/ai/status', { signal: timeoutSignal(5_000) })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { enabled?: boolean } | null) => Boolean(data?.enabled))
       .catch(() => false);
@@ -72,7 +90,7 @@ export async function rewriteText(input: {
         field: input.field,
         strength: AI_STRENGTH,
       }),
-      signal: AbortSignal.timeout(30_000),
+      signal: timeoutSignal(30_000),
     });
 
     const data = (await res.json().catch(() => null)) as { text?: string; error?: AiErrorCode } | null;
