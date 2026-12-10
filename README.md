@@ -158,6 +158,15 @@ HSTS **没有** 加 `preload`：它需要向浏览器厂商提交名单，且移
 | 发送内容 | 只有用户点按钮时选中的那段文字 + 语言 + 字段名，不含照片、联系方式或其他分节 |
 | 实现 | 服务端 `worker/ai.ts`，前端 `src/services/aiRewrite.ts` + `src/components/AiTextarea.vue` |
 
+## 指南 / Guides
+
+线上站点上的深度内容页（与本站实现无关，可单独阅读）：
+
+- [Finance resume template](https://resumake.online/finance-resume-template/) — 交易规模、建模工具与证书状态怎么写
+- [ATS-friendly resume builder](https://resumake.online/ats-friendly-resume-builder/) — 为什么 PDF 必须有真实文本层
+- [One page resume template](https://resumake.online/one-page-resume-template/) — 该删什么、绝不能删什么
+- [All resume guides](https://resumake.online/guides/) — 全部指南索引
+
 ## 文档
 
 以下文档位于 `docs/`，仅保留在本地工作副本中（该目录已加入 `.gitignore`，不随仓库发布）：
