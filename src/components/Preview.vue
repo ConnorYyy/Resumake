@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useResumeStore } from '../stores/resume';
 import { MARGIN, PAPER } from '../engine/document';
 import { computePageMetrics, type FlowUnit } from '../engine/pagination';
@@ -19,9 +19,18 @@ const breakLines = ref<number[]>([]);
 const splitCount = ref(0);
 const showCheck = ref(false);
 const fitting = ref(false);
+const stageEl = ref<HTMLDivElement | null>(null);
+const stageWidth = ref(0);
 
 const paper = computed(() => PAPER[store.doc.meta.paperSize]);
 const pageHeightPx = computed(() => paper.value.heightPx);
+/** 预览区域比纸张窄时自动缩放，避免窄屏把整个页面撑出横向滚动 */
+const fitScale = computed(() => {
+  if (!stageWidth.value) return 1;
+  const available = Math.max(0, stageWidth.value - 48);
+  return Math.min(1, available / paper.value.widthPx);
+});
+const effectiveZoom = computed(() => (zoom.value / 100) * fitScale.value);
 /** 页边距（px），打印时由 @page 提供，因此每页都要扣掉上下边距 */
 const marginPx = computed(() => {
   const mm = Number.parseFloat(MARGIN[store.doc.meta.margin]);
@@ -137,11 +146,11 @@ async function fitToOnePage() {
     fitting.value = false;
   }
 
+  const percent = Math.round(store.doc.meta.fontScale * 100);
   showToast(
-    t('toast.fitted', {
-      percent: Math.round(store.doc.meta.fontScale * 100),
-      pages: store.pageCount,
-    }),
+    store.pageCount > 1
+      ? t('toast.fitFailed', { percent, pages: store.pageCount })
+      : t('toast.fitted', { percent }),
   );
 }
 
@@ -150,23 +159,47 @@ function changeZoom(delta: number) {
 }
 
 /** 仅打印预览 iframe 中的简历内容，不包含编辑界面 */
-function print() {
+function print(): boolean {
   const win = frame.value?.contentWindow;
-  if (!win) return;
-  win.addEventListener('afterprint', () => emit('printClosed'), { once: true });
-  win.focus();
-  win.print();
+  if (!win || typeof win.print !== 'function') return false;
+  try {
+    win.addEventListener('afterprint', () => emit('printClosed'), { once: true });
+    win.focus();
+    win.print();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 defineExpose({ print, fitToOnePage });
 
-onBeforeUnmount(() => clearTimeout(timer));
+let stageObserver: ResizeObserver | undefined;
+
+onMounted(() => {
+  if (!stageEl.value) return;
+  stageWidth.value = stageEl.value.clientWidth;
+  stageObserver = new ResizeObserver((entries) => {
+    stageWidth.value = entries[0]?.contentRect.width ?? 0;
+  });
+  stageObserver.observe(stageEl.value);
+});
+
+onBeforeUnmount(() => {
+  clearTimeout(timer);
+  stageObserver?.disconnect();
+});
 </script>
 
 <template>
   <div class="preview">
     <div class="preview-toolbar">
-      <span class="meta">{{ t('preview.meta', { template: t(store.composed.templateName), paper: store.doc.meta.paperSize, pages: store.pageCount }) }}</span>
+      <div class="preview-meta">
+        <span class="meta">{{ t('preview.meta', { template: t(store.composed.templateName), paper: store.doc.meta.paperSize, pages: store.pageCount }) }}</span>
+        <button v-if="store.pageCount > 1" class="page-cta" :disabled="fitting" @click="fitToOnePage">
+          {{ t('preview.fitCta', { pages: store.pageCount }) }}
+        </button>
+      </div>
       <div class="zoom">
         <button
           class="check-toggle"
@@ -175,7 +208,6 @@ onBeforeUnmount(() => clearTimeout(timer));
         >
           {{ t('check.title') }}<template v-if="issues.length"> · {{ issues.length }}</template>
         </button>
-        <button :disabled="fitting || store.pageCount <= 1" @click="fitToOnePage">{{ t('preview.fitOnePage') }}</button>
         <button :disabled="zoom <= 50" @click="changeZoom(-10)">−</button>
         <span>{{ zoom }}%</span>
         <button :disabled="zoom >= 150" @click="changeZoom(10)">+</button>
@@ -192,8 +224,8 @@ onBeforeUnmount(() => clearTimeout(timer));
       </ul>
     </div>
 
-    <div class="stage">
-      <div class="paper-zoom" :style="{ zoom: zoom / 100 }">
+    <div class="stage" ref="stageEl">
+      <div class="paper-zoom" :style="{ zoom: effectiveZoom }">
         <div class="paper" :style="{ width: paper.widthPx + 'px', height: frameHeight + 'px' }">
           <iframe
             id="resume-frame"
@@ -225,16 +257,48 @@ onBeforeUnmount(() => clearTimeout(timer));
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  min-width: 0;
 }
 
 .preview-toolbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   padding-bottom: 8px;
   font-size: 13px;
   color: #6e6e73;
+}
+
+.preview-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.preview-meta .meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-cta {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid #f0b429;
+  border-radius: 999px;
+  background: #fff7e6;
+  color: #8a5a00;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.page-cta:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .meta {
@@ -308,6 +372,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 .stage {
   flex: 1;
   min-height: 0;
+  min-width: 0;
   overflow: auto;
   background: #d2d2d7;
   border-radius: 8px;

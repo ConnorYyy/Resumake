@@ -66,4 +66,16 @@ describe('worker 路由', () => {
     expect(res.status).toBe(204);
     expect(calls).toEqual([]);
   });
+
+  it('新增的匿名事件也在白名单内', async () => {
+    const { env, calls } = makeEnv();
+    for (const name of ['export_done', 'ai_use', 'ai_error', 'landing_error']) {
+      const res = await worker.fetch(
+        new Request(`https://resumake.online/api/event/${name}`, { method: 'POST' }),
+        env,
+      );
+      expect(res.status).toBe(204);
+    }
+    expect(calls).toEqual([]);
+  });
 });

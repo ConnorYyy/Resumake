@@ -301,20 +301,13 @@ export const useResumeStore = defineStore('resume', () => {
     doc.value.meta.customHtml = html;
   }
 
-  /** 进入代码模式时冻结当前 HTML，之后表单修改不再影响预览 */
-  function detach() {
-    if (doc.value.meta.customHtml === null) {
-      doc.value.meta.customHtml = composed.value.editableHtml;
-      detachPrompted.value = false;
-    }
-  }
-
   function markDetachPrompted() {
     detachPrompted.value = true;
   }
 
   function setMode(next: EditorMode) {
-    if (next === 'code') detach();
+    // 进入代码模式时不再立即冻结：只有真正修改代码（setCustomHtml）才 detach，
+    // 这样用户只是打开“高级编辑”看看，不会误以为表单已经失效。
     mode.value = next;
   }
 
@@ -380,7 +373,6 @@ export const useResumeStore = defineStore('resume', () => {
     setItemField,
     setCustomCss,
     setCustomHtml,
-    detach,
     setMode,
     detachPrompted,
     markDetachPrompted,

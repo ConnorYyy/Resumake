@@ -20,7 +20,8 @@ const RUM_SITE_TAG = process.env.CF_RUM_SITE_TAG || '0ec0bfb36d02422696b9eacdb75
 
 const OUT = 'data/usage-daily.csv';
 const LOOKBACK_DAYS = 7;
-const HEADER = 'date,pageviews,visits,editor_open,export';
+const HEADER = 'date,pageviews,visits,editor_open,export,export_done,ai_use,ai_error,landing_error';
+const EVENT_NAMES = new Set(['editor_open', 'export', 'export_done', 'ai_use', 'ai_error', 'landing_error']);
 
 if (!TOKEN) {
   console.error('缺少 CLOUDFLARE_API_TOKEN 环境变量');
@@ -73,13 +74,17 @@ function readExisting() {
   const lines = readFileSync(OUT, 'utf8').trim().split(/\r?\n/);
   const out = new Map();
   for (const line of lines.slice(1)) {
-    const [date, pv, uv, open, exp] = line.split(',');
+    const [date, pv, uv, open, exp, done, ai, aiErr, landing] = line.split(',');
     if (!date) continue;
     out.set(date, {
       pageviews: Number(pv) || 0,
       visits: Number(uv) || 0,
       editor_open: Number(open) || 0,
       export: Number(exp) || 0,
+      export_done: Number(done) || 0,
+      ai_use: Number(ai) || 0,
+      ai_error: Number(aiErr) || 0,
+      landing_error: Number(landing) || 0,
     });
   }
   return out;
@@ -90,7 +95,16 @@ const zone = data.zones[0];
 const account = data.accounts[0];
 
 const rows = readExisting();
-const blank = () => ({ pageviews: 0, visits: 0, editor_open: 0, export: 0 });
+const blank = () => ({
+  pageviews: 0,
+  visits: 0,
+  editor_open: 0,
+  export: 0,
+  export_done: 0,
+  ai_use: 0,
+  ai_error: 0,
+  landing_error: 0,
+});
 
 for (const row of account.rum ?? []) {
   const date = row.dimensions.date;
@@ -103,7 +117,7 @@ for (const row of account.rum ?? []) {
 for (const row of zone.events ?? []) {
   const date = row.dimensions.date;
   const name = row.dimensions.clientRequestPath.replace('/api/event/', '');
-  if (name !== 'editor_open' && name !== 'export') continue;
+  if (!EVENT_NAMES.has(name)) continue;
   const entry = rows.get(date) ?? blank();
   entry[name] = row.count;
   rows.set(date, entry);
@@ -113,7 +127,7 @@ const dates = [...rows.keys()].sort();
 const body = dates
   .map((d) => {
     const r = rows.get(d);
-    return `${d},${r.pageviews},${r.visits},${r.editor_open},${r.export}`;
+    return `${d},${r.pageviews},${r.visits},${r.editor_open},${r.export},${r.export_done},${r.ai_use},${r.ai_error},${r.landing_error}`;
   })
   .join('\n');
 
@@ -123,5 +137,7 @@ writeFileSync(OUT, `${HEADER}\n${body}\n`, 'utf8');
 console.log(`已写入 ${OUT}（${dates.length} 天）`);
 for (const d of dates.slice(-LOOKBACK_DAYS)) {
   const r = rows.get(d);
-  console.log(`  ${d}  pv=${r.pageviews} uv=${r.visits} open=${r.editor_open} export=${r.export}`);
+  console.log(
+    `  ${d}  pv=${r.pageviews} uv=${r.visits} open=${r.editor_open} export=${r.export} done=${r.export_done} ai=${r.ai_use}/${r.ai_error} landingErr=${r.landing_error}`,
+  );
 }

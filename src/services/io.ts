@@ -24,13 +24,17 @@ function fileName(doc: ResumeDoc, extension: string): string {
   return `${safeName(doc.profile.name)} - ${label}.${extension}`;
 }
 
-export function exportJson(doc: ResumeDoc) {
+export function exportJson(doc: ResumeDoc): string {
+  const name = fileName(doc, 'json');
   const content = JSON.stringify(doc, null, 2);
-  downloadBlob(fileName(doc, 'json'), content, 'application/json');
+  downloadBlob(name, content, 'application/json');
+  return name;
 }
 
-export function exportHtml(doc: ResumeDoc, srcdoc: string) {
-  downloadBlob(fileName(doc, 'html'), srcdoc, 'text/html');
+export function exportHtml(doc: ResumeDoc, srcdoc: string): string {
+  const name = fileName(doc, 'html');
+  downloadBlob(name, srcdoc, 'text/html');
+  return name;
 }
 
 /** 解析失败时抛出 SyntaxError，由调用方按当前语言提示 */

@@ -20,7 +20,14 @@ const AI_PATH = '/api/ai/rewrite';
 const AI_STATUS_PATH = '/api/ai/status';
 
 /** 白名单事件名，避免接口被刷入垃圾数据 */
-const ALLOWED_EVENTS = new Set(['editor_open', 'export']);
+const ALLOWED_EVENTS = new Set([
+  'editor_open',
+  'export',
+  'export_done',
+  'ai_use',
+  'ai_error',
+  'landing_error',
+]);
 
 /**
  * 已合并的页面 → 保留页。

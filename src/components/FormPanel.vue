@@ -5,6 +5,7 @@ import { LIST_SCHEMA, PROFILE_FIELDS } from '../data/schema';
 import { isValidEmail, isValidPhone, isValidUrl } from '../engine/validate';
 import { fileToAvatar } from '../services/image';
 import { useI18n } from '../i18n';
+import { confirmDialog } from '../composables/useConfirm';
 import DateField from './DateField.vue';
 import DateRangeField from './DateRangeField.vue';
 import AiTextarea from './AiTextarea.vue';
@@ -131,8 +132,8 @@ function regenerateFromForm() {
   store.regenerateHtml();
 }
 
-function removeItem(list: ListKey, id: string) {
-  if (confirm(t('form.confirmDelete'))) store.removeItem(list, id);
+async function removeItem(list: ListKey, id: string) {
+  if (await confirmDialog({ message: t('form.confirmDelete'), danger: true })) store.removeItem(list, id);
 }
 </script>
 

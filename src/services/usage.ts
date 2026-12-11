@@ -11,7 +11,13 @@
 
 const ENDPOINT = '/api/event/';
 
-export type UsageEvent = 'editor_open' | 'export';
+export type UsageEvent =
+  | 'editor_open'
+  | 'export'
+  | 'export_done'
+  | 'ai_use'
+  | 'ai_error'
+  | 'landing_error';
 
 /**
  * 自动化环境识别。

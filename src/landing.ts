@@ -66,3 +66,25 @@ function mountSupportLink(): void {
 
 tagEditorLinks();
 mountSupportLink();
+
+/**
+ * 落地页没有加载 Sentry（39KB gzip 不划算），但这里是 AI 引流的主要入口。
+ * 只上报“发生过 JS 错误”这一个固定事件名，不包含错误内容、URL 或用户信息；
+ * 每个页面最多报一次，避免错误风暴刷量。
+ */
+let landingErrorReported = false;
+
+function reportLandingError(): void {
+  if (landingErrorReported) return;
+  landingErrorReported = true;
+  try {
+    const url = '/api/event/landing_error';
+    if (typeof navigator.sendBeacon === 'function' && navigator.sendBeacon(url)) return;
+    void fetch(url, { method: 'POST', keepalive: true }).catch(() => undefined);
+  } catch {
+    /* 统计失败不影响页面 */
+  }
+}
+
+window.addEventListener('error', reportLandingError);
+window.addEventListener('unhandledrejection', reportLandingError);

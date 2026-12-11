@@ -8,6 +8,7 @@ import { DATE_FORMATS, formatDate } from '../engine/date';
 import { exportHtml, exportJson, readJsonFile } from '../services/io';
 import { useI18n } from '../i18n';
 import { showToast } from '../composables/useToast';
+import { alertDialog, confirmDialog } from '../composables/useConfirm';
 import ThemePicker from './ThemePicker.vue';
 import type { DateFormat, Locale, MarginPreset, PaperSize } from '../types';
 
@@ -15,6 +16,12 @@ const emit = defineEmits<{ print: [] }>();
 const store = useResumeStore();
 const { t } = useI18n();
 const fileInput = ref<HTMLInputElement>();
+const templateOpen = ref(false);
+
+const currentTemplateName = computed(() => {
+  const tpl = TEMPLATES.find((item) => item.id === store.doc.meta.templateId);
+  return tpl ? t(tpl.name) : '';
+});
 
 const dateFormatOptions = computed(() =>
   DATE_FORMATS[store.doc.meta.locale].map((format) => ({
@@ -25,11 +32,10 @@ const dateFormatOptions = computed(() =>
 
 const fontScaleOptions = FONT_SCALE_OPTIONS;
 
-function onTemplate(event: Event) {
-  const select = event.target as HTMLSelectElement;
-  const id = select.value;
-  if (store.isDetached && !confirm(t('confirm.switchTemplate'))) {
-    select.value = store.doc.meta.templateId;
+async function selectTemplate(id: string) {
+  templateOpen.value = false;
+  if (id === store.doc.meta.templateId) return;
+  if (store.isDetached && !(await confirmDialog({ message: t('confirm.switchTemplate'), danger: true }))) {
     return;
   }
   store.setTemplate(id);
@@ -62,12 +68,22 @@ function onMargin(event: Event) {
   store.setMargin((event.target as HTMLSelectElement).value as MarginPreset);
 }
 
-function loadSample() {
-  if (confirm(t('confirm.loadSample'))) store.loadSample();
+async function loadSample() {
+  if (await confirmDialog({ message: t('confirm.loadSample') })) store.loadSample();
 }
 
-function clearAll() {
-  if (confirm(t('confirm.clear'))) store.clearAll();
+async function clearAll() {
+  if (await confirmDialog({ message: t('confirm.clear'), danger: true })) store.clearAll();
+}
+
+function saveJson() {
+  const name = exportJson(store.doc);
+  showToast(t('toast.downloaded', { name }));
+}
+
+function saveHtml() {
+  const name = exportHtml(store.doc, store.composed.srcdoc);
+  showToast(t('toast.downloaded', { name }));
 }
 
 function openImport() {
@@ -83,13 +99,13 @@ async function onImportFile(event: Event) {
     const raw = await readJsonFile(file);
     const result = validateResumeFile(raw, store.doc.meta.locale);
     if (!result.ok) {
-      alert(t('alert.importFailed', { reason: result.error }));
+      await alertDialog(t('alert.importFailed', { reason: result.error }), t('alert.importFailedTitle'));
       return;
     }
-    if (confirm(t('confirm.import'))) store.replaceDoc(result.doc);
+    if (await confirmDialog({ message: t('confirm.import'), danger: true })) store.replaceDoc(result.doc);
   } catch (err) {
     const reason = err instanceof SyntaxError ? t('error.invalidJson') : err instanceof Error ? err.message : t('error.unknown');
-    alert(t('alert.importFailed', { reason }));
+    await alertDialog(t('alert.importFailed', { reason }), t('alert.importFailedTitle'));
   }
 }
 </script>
@@ -102,12 +118,36 @@ async function onImportFile(event: Event) {
     </a>
 
     <div class="settings">
-      <label>
-        {{ t('toolbar.template') }}
-        <select :value="store.doc.meta.templateId" @change="onTemplate">
-          <option v-for="tpl in TEMPLATES" :key="tpl.id" :value="tpl.id">{{ t(tpl.name) }}</option>
-        </select>
-      </label>
+      <div class="field template-field">
+        <span class="field-label">{{ t('toolbar.template') }}</span>
+        <button
+          type="button"
+          class="template-trigger"
+          :aria-expanded="templateOpen"
+          aria-haspopup="listbox"
+          @click="templateOpen = !templateOpen"
+        >
+          <img :src="`/templates/${store.doc.meta.templateId}.webp`" alt="" width="20" height="26" />
+          <span>{{ currentTemplateName }}</span>
+          <span class="caret" aria-hidden="true">▾</span>
+        </button>
+        <div v-if="templateOpen" class="template-backdrop" @click="templateOpen = false" />
+        <div v-if="templateOpen" class="template-menu" role="listbox" :aria-label="t('toolbar.template')">
+          <button
+            v-for="tpl in TEMPLATES"
+            :key="tpl.id"
+            type="button"
+            class="template-card"
+            :class="{ active: tpl.id === store.doc.meta.templateId }"
+            role="option"
+            :aria-selected="tpl.id === store.doc.meta.templateId"
+            @click="selectTemplate(tpl.id)"
+          >
+            <img :src="`/templates/${tpl.id}.webp`" alt="" loading="lazy" />
+            <span>{{ t(tpl.name) }}</span>
+          </button>
+        </div>
+      </div>
       <label>
         {{ t('toolbar.language') }}
         <select :value="store.doc.meta.locale" @change="onLocale">
@@ -170,8 +210,8 @@ async function onImportFile(event: Event) {
       <button class="ghost" @click="loadSample">{{ t('toolbar.sample') }}</button>
       <button class="ghost" @click="clearAll">{{ t('toolbar.clear') }}</button>
       <button class="ghost" @click="openImport">{{ t('toolbar.importJson') }}</button>
-      <button class="ghost" @click="exportJson(store.doc)">{{ t('toolbar.exportJson') }}</button>
-      <button class="ghost" @click="exportHtml(store.doc, store.composed.srcdoc)">{{ t('toolbar.exportHtml') }}</button>
+      <button class="ghost" @click="saveJson">{{ t('toolbar.exportJson') }}</button>
+      <button class="ghost" @click="saveHtml">{{ t('toolbar.exportHtml') }}</button>
       <button class="primary" @click="emit('print')">{{ t('toolbar.exportPdf') }}</button>
       <input ref="fileInput" type="file" accept="application/json,.json" hidden @change="onImportFile" />
     </div>
@@ -230,6 +270,122 @@ async function onImportFile(event: Event) {
   gap: 6px;
   font-size: 13px;
   color: #424245;
+}
+
+.template-field {
+  position: relative;
+}
+
+.field-label {
+  white-space: nowrap;
+}
+
+.template-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 4px;
+  border: 1px solid #d2d2d7;
+  border-radius: 8px;
+  background: #fff;
+  color: #1d1d1f;
+  font: inherit;
+  cursor: pointer;
+}
+
+.template-trigger img {
+  display: block;
+  width: 20px;
+  height: 26px;
+  object-fit: cover;
+  border-radius: 3px;
+  background: #f5f5f7;
+}
+
+.template-trigger .caret {
+  color: #86868b;
+  font-size: 11px;
+}
+
+.template-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.template-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 50;
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #d2d2d7;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.template-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 92px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #424245;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.template-card:hover {
+  background: #f5f5f7;
+}
+
+.template-card.active {
+  border-color: #0071e3;
+  background: #f0f7ff;
+  color: #0071e3;
+}
+
+.template-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: 1px solid #e5e5ea;
+  border-radius: 5px;
+  background: #fff;
+}
+
+@media (max-width: 600px) {
+  .toolbar {
+    padding: 8px 12px;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions .ghost,
+  .actions .primary {
+    flex: 1 1 auto;
+  }
+
+  .template-menu {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    top: auto;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
 }
 
 select {

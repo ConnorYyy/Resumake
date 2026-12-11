@@ -11,14 +11,19 @@ import { useI18n } from './i18n';
 import { SUPPORT_ENABLED, SUPPORT_URL } from './config/support';
 import { readLastPromptAt, shouldPromptSupport, writeLastPromptAt } from './services/support';
 import { trackUsage } from './services/usage';
-import { useToast } from './composables/useToast';
+import { exportHtml } from './services/io';
+import { canPrint, isInAppBrowser } from './services/browser';
+import { useToast, showToast } from './composables/useToast';
+import { resolveConfirm, useConfirmState } from './composables/useConfirm';
 
 const store = useResumeStore();
 const { t } = useI18n();
 const preview = ref<InstanceType<typeof Preview>>();
 const showPrintDialog = ref(false);
+const showPrintFallback = ref(false);
 const showThanks = ref(false);
 const { toasts } = useToast();
+const { state: confirmState } = useConfirmState();
 
 const modes: { value: EditorMode; label: string }[] = [
   { value: 'form', label: 'mode.form' },
@@ -44,6 +49,11 @@ watchEffect(() => {
 });
 
 function openPrint() {
+  // App 内置 WebView 里 window.print() 往往无效，直接给降级方案
+  if (isInAppBrowser() || !canPrint()) {
+    showPrintFallback.value = true;
+    return;
+  }
   showPrintDialog.value = true;
 }
 
@@ -51,11 +61,20 @@ function confirmPrint() {
   showPrintDialog.value = false;
   // 匿名计数：用户确认导出（只发送事件名，不含任何简历内容）
   trackUsage('export');
-  preview.value?.print();
+  if (preview.value?.print() === false) {
+    showPrintFallback.value = true;
+  }
+}
+
+function downloadHtml() {
+  const name = exportHtml(store.doc, store.composed.srcdoc);
+  showToast(t('toast.downloaded', { name }));
+  showPrintFallback.value = false;
 }
 
 /** 打印对话框关闭后，按冷却期提示一次赞助（不阻塞导出） */
 function onPrintClosed() {
+  trackUsage('export_done');
   if (!SUPPORT_ENABLED) return;
   const now = Date.now();
   if (!shouldPromptSupport(readLastPromptAt(), now)) return;
@@ -154,6 +173,10 @@ onBeforeUnmount(() => {
           <li>{{ t('print.links') }}</li>
           <li>{{ t('print.pages') }}</li>
         </ul>
+        <div v-if="store.pageCount > 1" class="print-fit">
+          <span>{{ t('print.multiPage', { pages: store.pageCount }) }}</span>
+          <button class="ghost" type="button" @click="preview?.fitToOnePage()">{{ t('print.fitNow') }}</button>
+        </div>
         <div v-if="SUPPORT_ENABLED" class="support-note">
           <span>{{ t('support.preNote') }}</span>
           <a class="bmc" :href="SUPPORT_URL" target="_blank" rel="noopener noreferrer">☕ {{ t('support.button') }}</a>
@@ -161,6 +184,17 @@ onBeforeUnmount(() => {
         <div class="modal-actions">
           <button class="ghost" @click="showPrintDialog = false">{{ t('print.cancel') }}</button>
           <button class="primary" @click="confirmPrint">{{ t('print.open') }}</button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="showPrintFallback" class="modal-mask" @click.self="showPrintFallback = false">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="print-fallback-title">
+        <h2 id="print-fallback-title">{{ t('print.fallbackTitle') }}</h2>
+        <p>{{ t('print.fallbackBody') }}</p>
+        <div class="modal-actions">
+          <button class="ghost" @click="showPrintFallback = false">{{ t('print.close') }}</button>
+          <button class="primary" @click="downloadHtml">{{ t('print.downloadHtml') }}</button>
         </div>
       </div>
     </div>
@@ -174,6 +208,21 @@ onBeforeUnmount(() => {
           <a class="bmc" :href="SUPPORT_URL" target="_blank" rel="noopener noreferrer" @click="showThanks = false">
             ☕ {{ t('support.button') }}
           </a>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="confirmState" class="modal-mask" @click.self="resolveConfirm(false)">
+      <div class="modal confirm-modal" role="dialog" aria-modal="true">
+        <h2 v-if="confirmState.title">{{ confirmState.title }}</h2>
+        <p>{{ confirmState.message }}</p>
+        <div class="modal-actions">
+          <button v-if="!confirmState.alertOnly" class="ghost" @click="resolveConfirm(false)">
+            {{ confirmState.cancelLabel || t('confirm.cancel') }}
+          </button>
+          <button class="primary" :class="{ danger: confirmState.danger }" @click="resolveConfirm(true)">
+            {{ confirmState.confirmLabel || t('confirm.ok') }}
+          </button>
         </div>
       </div>
     </div>
@@ -205,6 +254,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  min-width: 0;
 }
 
 .mode-tabs {
@@ -235,6 +285,29 @@ onBeforeUnmount(() => {
 .preview-wrap {
   min-height: 0;
   min-width: 0;
+}
+
+.print-fit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 8px 10px;
+  background: #fff7e6;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #8a5a00;
+}
+
+.modal p {
+  margin: 0 0 12px;
+  line-height: 1.6;
+}
+
+.modal .primary.danger {
+  background: #d70015;
+  border-color: #d70015;
 }
 
 .statusbar {

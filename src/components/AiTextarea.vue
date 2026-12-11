@@ -4,6 +4,7 @@ import { useI18n } from '../i18n';
 import { AI_MAX_INPUT, rewriteText, type AiErrorCode } from '../services/aiRewrite';
 import { useAiAvailability } from '../composables/useAiAvailability';
 import { useResumeStore } from '../stores/resume';
+import { trackUsage } from '../services/usage';
 
 const props = defineProps<{
   modelValue: string;
@@ -75,6 +76,7 @@ function grantConsent() {
 async function run() {
   busy.value = true;
   error.value = null;
+  trackUsage('ai_use');
 
   const result = await rewriteText({
     text: trimmed.value,
@@ -87,6 +89,7 @@ async function run() {
   if (result.ok && result.text) {
     suggestion.value = result.text;
   } else {
+    trackUsage('ai_error');
     error.value = result.error ?? 'network';
   }
 }

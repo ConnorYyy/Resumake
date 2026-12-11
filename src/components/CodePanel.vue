@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import CodeEditor from './CodeEditor.vue';
 import { useResumeStore } from '../stores/resume';
 import { useI18n } from '../i18n';
+import { confirmDialog } from '../composables/useConfirm';
 import { avatarToken } from '../engine/compose';
 
 const store = useResumeStore();
@@ -25,12 +26,12 @@ function insertPageBreak() {
   htmlEditor.value?.insertText('\n<div class="page-break"></div>\n');
 }
 
-function regenerate() {
-  if (confirm(t('code.confirmRegenerate'))) store.regenerateHtml();
+async function regenerate() {
+  if (await confirmDialog({ message: t('code.confirmRegenerate'), danger: true })) store.regenerateHtml();
 }
 
-function resetCss() {
-  if (confirm(t('code.confirmClearCss'))) store.resetCss();
+async function resetCss() {
+  if (await confirmDialog({ message: t('code.confirmClearCss'), danger: true })) store.resetCss();
 }
 </script>
 
