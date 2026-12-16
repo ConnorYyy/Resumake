@@ -363,6 +363,43 @@ section.block.alt {
   font-weight: 500;
 }
 
+/* 事实表：两列键值，方便生成式引擎按行摘取产品事实 */
+.facts-title {
+  margin: 40px 0 16px;
+}
+
+.facts-wrap {
+  overflow-x: auto;
+}
+
+.facts {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border-radius: 16px;
+  overflow: hidden;
+  font-size: 15px;
+}
+
+.facts th,
+.facts td {
+  text-align: left;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.facts th {
+  width: 34%;
+  background: rgba(0, 0, 0, 0.03);
+  font-weight: 600;
+}
+
+.facts tr:last-child th,
+.facts tr:last-child td {
+  border-bottom: 0;
+}
+
 /* 模板预览图：保留原始宽高比，避免加载时布局跳动 */
 .card img.tpl-shot {
   display: block;
@@ -387,4 +424,90 @@ section.block.alt {
   .nav .hide-sm {
     display: none;
   }
+}
+
+/* Feedback form */
+.feedback-form {
+  display: grid;
+  gap: 22px;
+  max-width: 640px;
+}
+
+.feedback-form .field {
+  display: grid;
+  gap: 6px;
+}
+
+.feedback-form label {
+  font-weight: 600;
+}
+
+.feedback-form input,
+.feedback-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.45;
+}
+
+.feedback-form textarea {
+  min-height: 180px;
+  resize: vertical;
+}
+
+.feedback-form input:focus,
+.feedback-form textarea:focus {
+  outline: 2px solid rgba(0, 113, 227, 0.35);
+  outline-offset: 1px;
+  border-color: var(--blue);
+}
+
+.feedback-form .hint {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+.feedback-form .btn {
+  justify-self: start;
+  border: 0;
+  cursor: pointer;
+}
+
+.feedback-form .btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.form-status {
+  min-height: 22px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.form-status[data-state='ok'] {
+  color: #0a7d33;
+}
+
+.form-status[data-state='error'] {
+  color: #b3261e;
+}
+
+/* Honeypot field: visually hidden and removed from the accessibility tree */
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.last-updated {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
 }

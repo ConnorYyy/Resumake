@@ -82,4 +82,18 @@ select:disabled {
 .month {
   width: 62px;
 }
+
+@media (max-width: 820px) {
+  .date-field {
+    width: 100%;
+  }
+
+  select {
+    flex: 1 1 0;
+    width: auto;
+    min-height: 44px;
+    padding: 10px 8px;
+    font-size: 16px;
+  }
+}
 </style>

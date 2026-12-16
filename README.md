@@ -164,6 +164,21 @@ Safari 15～16.3 不支持正则 lookbehind，而 Monaco 内部依赖它，因�
 | 发送内容 | 只有用户点按钮时选中的那段文字 + 语言 + 字段名，不含照片、联系方式或其他分节 |
 | 实现 | 服务端 `worker/ai.ts`，前端 `src/services/aiRewrite.ts` + `src/components/AiTextarea.vue` |
 
+## 意见反馈
+
+页脚和编辑器底部都有「Feedback / 反馈」入口，指向 `/feedback/` 与 `/zh/feedback/`。表单提交到 `POST /api/feedback`，Worker 通过 Cloudflare Email Service 的 `send_email` 绑定直接发到站主邮箱，**不写入数据库**。
+
+| 项目 | 说明 |
+| --- | --- |
+| 收件人 | `connoryang222@gmail.com`，在 `wrangler.toml` 的 `FEEDBACK_EMAIL.destination_address` 固定 |
+| 发件人 | `feedback@send.resumake.online`（`send.resumake.online` 已接入 Email Sending） |
+| 免费版限制 | Workers Free 只能发到账号内已验证的 destination address；换收件人需先在 Cloudflare 验证新地址，再改绑定 |
+| 防滥用 | 每 IP 3 条/分钟、隐藏蜜罐字段、10–2000 字、请求体 16 KB 上限 |
+| 内容 | 留言 + 选填邮箱（作为 Reply-To）+ 来源页面 + 界面语言；不附带 IP、User-Agent 或简历内容 |
+| 实现 | 服务端 `worker/feedback.ts`，前端 `src/feedback.ts`，页面 `feedback/index.html` |
+
+本地 `npm run dev` 时，Vite 中间件会打印提交内容并返回 204，不会真的发邮件。
+
 ## 指南 / Guides
 
 线上站点上的深度内容页（与本站实现无关，可单独阅读）：

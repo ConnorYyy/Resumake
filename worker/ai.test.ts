@@ -84,23 +84,23 @@ describe('handleAiRewrite', () => {
     expect((await res.json()).error).toBe('upstream_busy');
   });
 
-  it('上游第一次 429、第二次成功时自动重试', async () => {
-    let calls = 0;
+  it('主模型 429、兜底模型成功时返回兜底结果', async () => {
+    const models: string[] = [];
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => {
-        calls += 1;
-        return calls === 1 ? new Response('{}', { status: 429 }) : upstream('Reworked the migration to Vue 3.');
+      vi.fn(async (_url: string, init: { body: string }) => {
+        models.push((JSON.parse(init.body) as { model: string }).model);
+        return models.length === 1 ? new Response('{}', { status: 429 }) : upstream('Reworked the migration to Vue 3.');
       }),
     );
 
     const res = await handleAiRewrite(makeRequest({ text: 'led migration to vue 3' }), KEY);
     expect(res.status).toBe(200);
-    expect(calls).toBe(2);
+    expect(models).toEqual(['deepseek-v4.1-flash', 'mimo-v2.6-flash']);
     expect(((await res.json()) as { text: string }).text).toBe('Reworked the migration to Vue 3.');
   });
 
-  it('第一次空响应、第二次成功时自动重试', async () => {
+  it('主模型第一次空响应、兜底模型成功时返回兜底结果', async () => {
     let calls = 0;
     vi.stubGlobal(
       'fetch',
@@ -151,7 +151,7 @@ describe('handleAiRewrite', () => {
     expect(payload.messages[0].content).toContain('Rewrite strength: LIGHT');
   });
 
-  it('主模型连续失败后切换到兜底模型', async () => {
+  it('主模型失败一次后立即切换到兜底模型', async () => {
     const models: string[] = [];
     vi.stubGlobal(
       'fetch',
@@ -165,7 +165,7 @@ describe('handleAiRewrite', () => {
 
     const res = await handleAiRewrite(makeRequest({ text: 'led migration to vue 3' }), KEY);
     expect(res.status).toBe(200);
-    expect(models).toEqual(['deepseek-v4.1-flash', 'deepseek-v4.1-flash', 'mimo-v2.6-flash']);
+    expect(models).toEqual(['deepseek-v4.1-flash', 'mimo-v2.6-flash']);
   });
 
   it('模型原样返回时给出 no_change', async () => {

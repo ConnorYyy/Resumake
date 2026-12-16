@@ -87,6 +87,7 @@ async function run() {
   busy.value = false;
 
   if (result.ok && result.text) {
+    trackUsage('ai_success');
     suggestion.value = result.text;
   } else {
     trackUsage('ai_error');
@@ -181,14 +182,45 @@ function messageFor(code: AiErrorCode): string {
   display: block;
   width: 100%;
   box-sizing: border-box;
+  padding: 6px 8px 34px;
+  border: 1px solid #d2d2d7;
+  border-radius: 6px;
+  background: #fff;
+  color: #1d1d1f;
   /* 给右下角的按钮留出空间，避免文字被压住 */
-  padding-bottom: 34px;
   resize: none;
 }
 
 /* 没有 AI 按钮的字段恢复原始内边距 */
 .ai-field.no-ai textarea {
   padding-bottom: 6px;
+}
+
+@media (max-width: 820px) {
+  .ai-field textarea {
+    min-height: 120px;
+    padding: 10px 12px 42px;
+    font-size: 16px;
+  }
+
+  .ai-field.no-ai textarea {
+    padding-bottom: 12px;
+  }
+
+  .ai-trigger {
+    height: 32px;
+    padding: 0 12px 0 10px;
+    font-size: 12.5px;
+  }
+
+  .ai-panel {
+    font-size: 14px;
+  }
+
+  .ai-actions button {
+    min-height: 40px;
+    font-size: 14px;
+  }
 }
 
 .ai-trigger {

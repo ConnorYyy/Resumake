@@ -1,4 +1,5 @@
 import { handleAiRewrite, handleAiStatus, type AiEnv } from './ai';
+import { handleFeedback, type FeedbackEnv } from './feedback';
 
 /**
  * Worker 入口。
@@ -27,6 +28,43 @@ const ALLOWED_EVENTS = new Set([
   'ai_use',
   'ai_error',
   'landing_error',
+  'preview_view',
+  'download_html',
+  'ai_success',
+  'feedback_sent',
+]);
+
+/**
+ * 归因渠道白名单。
+ *
+ * 前端把 document.referrer 在本机归成固定标签（chatgpt / google / direct …），
+ * 事件路径写成 /api/event/<事件>/<渠道>。边缘统计只记录路径，
+ * 所以这里必须收紧取值范围，避免被写入任意字符串。
+ */
+/** 导出事件可再带一个匿名会话 ID（12 位小写十六进制），用于导出用户去重。 */
+const SESSION_ID_RE = /^[0-9a-f]{12}$/;
+
+/** 可选的外部来源标签，例如 s-reddit、s-producthunt。 */
+const SOURCE_SEGMENT_RE = /^s-[a-z0-9_-]{1,24}$/;
+
+const ALLOWED_EVENT_CHANNELS = new Set([
+  'direct',
+  'internal',
+  'chatgpt',
+  'perplexity',
+  'claude',
+  'copilot',
+  'gemini',
+  'google',
+  'bing',
+  'duckduckgo',
+  'yandex',
+  'wechat',
+  'x',
+  'linkedin',
+  'reddit',
+  'facebook',
+  'other',
 ]);
 
 /**
@@ -48,7 +86,7 @@ function normalizePath(pathname: string): string {
   return trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
 }
 
-export interface Env extends AiEnv {
+export interface Env extends AiEnv, FeedbackEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 
@@ -72,10 +110,40 @@ export default {
       return handleAiRewrite(request, env);
     }
 
+    if (url.pathname === '/api/feedback') {
+      if (request.method !== 'POST') {
+        return new Response('Method Not Allowed', { status: 405, headers: { allow: 'POST' } });
+      }
+      return handleFeedback(request, env);
+    }
+
     if (request.method === 'POST' && url.pathname.startsWith(EVENT_PREFIX)) {
-      const name = url.pathname.slice(EVENT_PREFIX.length);
+      // /api/event/<事件>[/<渠道>[/<会话 ID>]][/s-<来源>]
+      const [name, channel = '', ...rest] = url.pathname.slice(EVENT_PREFIX.length).split('/');
+      const channelAllowed = channel === '' || ALLOWED_EVENT_CHANNELS.has(channel);
+      const channelRequired = rest.length === 0 || channel !== '';
+
+      let sourceAllowed = true;
+      const sourceIndex = rest.findIndex((part) => part.startsWith('s-'));
+      if (sourceIndex >= 0) {
+        if (sourceIndex !== rest.length - 1) sourceAllowed = false;
+        if (!SOURCE_SEGMENT_RE.test(rest[sourceIndex])) sourceAllowed = false;
+        rest.splice(sourceIndex, 1);
+      }
+      const sessionAllowed =
+        rest.length === 0 ||
+        (rest.length === 1 &&
+          SESSION_ID_RE.test(rest[0]) &&
+          (name === 'export' || name === 'export_done'));
+
       // 白名单之外一律落到静态资源（即 404），不会被计入统计
-      if (ALLOWED_EVENTS.has(name)) {
+      if (
+        ALLOWED_EVENTS.has(name) &&
+        channelAllowed &&
+        channelRequired &&
+        sourceAllowed &&
+        sessionAllowed
+      ) {
         return new Response(null, { status: 204 });
       }
     }

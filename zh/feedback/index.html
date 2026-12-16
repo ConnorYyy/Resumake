@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>意见反馈 | Resumake</title>
+    <meta name="description" content="给 Resumake 提意见或报告问题。无需注册，只有希望收到回复时才需要留邮箱。" />
+    <meta name="robots" content="noindex,follow" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="stylesheet" href="/landing.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="/zh/">
+          <img src="/logo.svg" alt="Resumake logo" width="24" height="24" />
+          <span>Resumake</span>
+        </a>
+        <nav class="nav" aria-label="主导航">
+          <a class="hide-sm" href="/zh/">首页</a>
+          <a class="hide-sm" href="/feedback/">English</a>
+          <a class="btn small" href="/app/">打开编辑器</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <h1>意见反馈</h1>
+          <p class="lead">告诉我们哪里好用、哪里出了问题，或者你希望增加什么功能。不需要注册。</p>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="container">
+          <form id="feedback-form" class="feedback-form" action="/api/feedback" method="post">
+            <input type="hidden" name="page" value="" />
+            <input type="hidden" name="locale" value="zh" />
+
+            <!-- 机器人蜜罐：真人看不到，填了就丢弃 -->
+            <div class="hp" aria-hidden="true">
+              <label for="website">Website</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <label for="message">你的意见</label>
+              <textarea
+                id="message"
+                name="message"
+                required
+                minlength="10"
+                maxlength="2000"
+                rows="8"
+                placeholder="哪些地方需要改进？"
+              ></textarea>
+              <p class="hint">10–2000 个字。请不要填写简历内容或其他个人信息。</p>
+            </div>
+
+            <div class="field">
+              <label for="email">邮箱（选填）</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                maxlength="254"
+                autocomplete="email"
+                placeholder="you@example.com"
+              />
+              <p class="hint">只有希望收到回复时才需要填写；不填就是匿名反馈。</p>
+            </div>
+
+            <button class="btn" type="submit">发送反馈</button>
+            <p id="feedback-status" class="form-status" role="status" aria-live="polite"></p>
+            <p class="hint">
+              反馈会通过 Cloudflare 直接发到站主邮箱，不会存进数据库。
+              <a href="/privacy/">隐私说明</a>。
+            </p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <span>© Resumake. 免费开放给所有人。</span>
+        <span>
+          <a href="/zh/">首页</a> ·
+          <a href="/about/">关于</a> ·
+          <a href="/privacy/">隐私</a> ·
+          <a href="/contact/">联系</a> ·
+          <a href="/feedback/">English</a>
+        </span>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/feedback.ts"></script>
+  </body>
+</html>

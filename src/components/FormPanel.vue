@@ -660,9 +660,88 @@ textarea:focus {
   border-color: #fecaca;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 820px) {
+  .form-panel {
+    height: auto;
+    overflow: visible;
+    padding-right: 0;
+  }
+
   .grid {
     grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .card-head {
+    flex-wrap: wrap;
+  }
+
+  .title-edit {
+    flex-basis: 100%;
+  }
+
+  .card-tools {
+    margin-left: auto;
+  }
+
+  label {
+    gap: 6px;
+    font-size: 15px;
+  }
+
+  .section-title {
+    font-size: 16px;
+    padding: 8px;
+  }
+
+  input,
+  textarea {
+    font-size: 16px;
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  textarea {
+    min-height: 120px;
+  }
+
+  .icon,
+  .add,
+  .upload,
+  .align-group button,
+  .item-actions button {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  .photo-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .photo-placeholder {
+    padding: 4px;
+    font-size: 11px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .item {
+    padding: 10px;
+  }
+
+  .item-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .item-actions {
+    margin-left: auto;
   }
 }
 </style>

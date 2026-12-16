@@ -363,13 +363,49 @@ async function onImportFile(event: Event) {
   background: #fff;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 820px) {
   .toolbar {
     padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .brand {
+    font-size: 16px;
+  }
+
+  /* 设置项横排滚动，避免在手机上占掉大半屏高度 */
+  .settings {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .settings::-webkit-scrollbar {
+    display: none;
+  }
+
+  .settings label,
+  .settings .field {
+    flex: 0 0 auto;
+    font-size: 14px;
+  }
+
+  .settings select {
+    min-height: 40px;
+    font-size: 16px;
+    padding: 6px 8px;
   }
 
   .actions {
     width: 100%;
+  }
+
+  .actions button {
+    min-height: 44px;
+    font-size: 14px;
   }
 
   .actions .ghost,

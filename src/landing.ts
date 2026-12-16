@@ -1,4 +1,5 @@
 import { SUPPORT_URL } from './config/support';
+import { rememberChannel, rememberSource } from './services/usage';
 
 /**
  * 落地页入口：编辑器链接语言标记 + 页脚赞助入口。
@@ -64,8 +65,45 @@ function mountSupportLink(): void {
   host.append(' · ', link);
 }
 
+/**
+ * 页脚反馈入口。所有落地页共用 landing.ts，所以只加这一处就能覆盖全站。
+ * 链接带上来源路径，反馈邮件里能看出用户是在哪一页遇到的问题。
+ */
+function mountFeedbackLink(): void {
+  const container = document.querySelector('.site-footer .container');
+  if (!container) return;
+
+  const spans = Array.from(container.children).filter((el) => el.tagName === 'SPAN');
+  const host = spans[spans.length - 1];
+  if (!host) return;
+
+  const zh = document.documentElement.lang.toLowerCase().startsWith('zh');
+
+  if (!container.querySelector('a[href^="/feedback/"], a[href^="/zh/feedback/"]')) {
+    const link = document.createElement('a');
+    link.href = `${zh ? '/zh/feedback/' : '/feedback/'}?from=${encodeURIComponent(location.pathname)}`;
+    link.textContent = zh ? '意见反馈' : 'Feedback';
+    host.append(' · ', link);
+  }
+
+  if (!container.querySelector('a[href="/contact/"]')) {
+    const contact = document.createElement('a');
+    contact.href = '/contact/';
+    contact.textContent = zh ? '联系' : 'Contact';
+    host.append(' · ', contact);
+  }
+}
+
 tagEditorLinks();
 mountSupportLink();
+mountFeedbackLink();
+
+/**
+ * 落地页是外部流量的第一站：在这里记下首次接触渠道，
+ * 用户点进 /app/ 后（referrer 变成站内）事件仍能沿用。
+ */
+const entryChannel = rememberChannel();
+const entrySource = rememberSource();
 
 /**
  * 落地页没有加载 Sentry（39KB gzip 不划算），但这里是 AI 引流的主要入口。
@@ -78,7 +116,7 @@ function reportLandingError(): void {
   if (landingErrorReported) return;
   landingErrorReported = true;
   try {
-    const url = '/api/event/landing_error';
+    const url = `/api/event/landing_error/${entryChannel}${entrySource ? `/s-${entrySource}` : ''}`;
     if (typeof navigator.sendBeacon === 'function' && navigator.sendBeacon(url)) return;
     void fetch(url, { method: 'POST', keepalive: true }).catch(() => undefined);
   } catch {

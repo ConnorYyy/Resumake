@@ -23,3 +23,16 @@ not_found_handling = "404-page"
 name = "AI_RATE_LIMITER"
 namespace_id = "1001"
 simple = { limit = 12, period = 60 }
+
+# 用户意见：通过 Cloudflare Email Service 直接发到站主邮箱。
+# Free 计划只能发到账号内已验证的 destination address，
+# 所以这里固定收件人，避免被当成开放邮件中继。
+[[send_email]]
+name = "FEEDBACK_EMAIL"
+destination_address = "connoryang222@gmail.com"
+
+# 反馈限流：每个 IP 每分钟 3 条。
+[[ratelimits]]
+name = "FEEDBACK_RATE_LIMITER"
+namespace_id = "1002"
+simple = { limit = 3, period = 60 }

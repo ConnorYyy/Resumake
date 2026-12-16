@@ -48,4 +48,16 @@ const { t } = useI18n();
   color: #424245;
   cursor: pointer;
 }
+
+@media (max-width: 820px) {
+  .present {
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  .present input {
+    width: 20px;
+    height: 20px;
+  }
+}
 </style>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Send feedback | Resumake</title>
+    <meta name="description" content="Send feedback about Resumake. No account needed; leave an email only if you want a reply." />
+    <meta name="robots" content="noindex,follow" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="stylesheet" href="/landing.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="/">
+          <img src="/logo.svg" alt="Resumake logo" width="24" height="24" />
+          <span>Resumake</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a class="hide-sm" href="/">Home</a>
+          <a class="hide-sm" href="/zh/feedback/">中文</a>
+          <a class="btn small" href="/app/">Open editor</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <h1>Send feedback</h1>
+          <p class="lead">
+            Tell us what worked, what broke, or what you would like to see next. No account is needed.
+          </p>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="container">
+          <form id="feedback-form" class="feedback-form" action="/api/feedback" method="post">
+            <input type="hidden" name="page" value="" />
+            <input type="hidden" name="locale" value="en" />
+
+            <!-- 机器人蜜罐：真人看不到，填了就丢弃 -->
+            <div class="hp" aria-hidden="true">
+              <label for="website">Website</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <label for="message">Your feedback</label>
+              <textarea
+                id="message"
+                name="message"
+                required
+                minlength="10"
+                maxlength="2000"
+                rows="8"
+                placeholder="What should we fix or add?"
+              ></textarea>
+              <p class="hint">10–2,000 characters. Please do not include your resume or other personal details.</p>
+            </div>
+
+            <div class="field">
+              <label for="email">Email (optional)</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                maxlength="254"
+                autocomplete="email"
+                placeholder="you@example.com"
+              />
+              <p class="hint">Only if you would like a reply. Otherwise the feedback is anonymous.</p>
+            </div>
+
+            <button class="btn" type="submit">Send feedback</button>
+            <p id="feedback-status" class="form-status" role="status" aria-live="polite"></p>
+            <p class="hint">
+              Feedback is emailed to the site owner through Cloudflare. Nothing is stored in a database.
+              <a href="/privacy/">Privacy</a>.
+            </p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <span>© Resumake. Free and open for everyone.</span>
+        <span>
+          <a href="/">Home</a> ·
+          <a href="/about/">About</a> ·
+          <a href="/privacy/">Privacy</a> ·
+          <a href="/contact/">Contact</a> ·
+          <a href="/zh/feedback/">中文反馈</a>
+        </span>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/feedback.ts"></script>
+  </body>
+</html>

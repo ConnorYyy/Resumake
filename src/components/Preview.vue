@@ -158,21 +158,88 @@ function changeZoom(delta: number) {
   zoom.value = Math.min(150, Math.max(50, zoom.value + delta));
 }
 
-/** 仅打印预览 iframe 中的简历内容，不包含编辑界面 */
+/**
+ * 仅打印预览 iframe 中的简历内容，不包含编辑界面。
+ *
+ * Chrome 会在 iframe 上触发 afterprint，Safari 不保证：它可能只在顶层
+ * window 触发，或者完全不触发。这里同时监听 iframe / 顶层 / print 媒体变化，
+ * 再用窗口重新获得焦点做兜底，确保 Safari 关掉打印面板后也能上报 export_done。
+ *
+ * 去重有两层：
+ * 1. 单次打印内用 done 标记，多个信号只 emit 一次；
+ * 2. 开始新的打印前先取消上一次未完成的监听，避免两次导出的监听叠加后各发一次。
+ */
+let stopActivePrint: (() => void) | undefined;
+
 function print(): boolean {
   const win = frame.value?.contentWindow;
   if (!win || typeof win.print !== 'function') return false;
+
+  // 上一次打印可能没有等到信号（例如用户直接取消了面板），先清理它的监听
+  stopActivePrint?.();
+  stopActivePrint = undefined;
+
+  let done = false;
+  let blurred = false;
+  let startedAt = 0;
+  const timers: number[] = [];
+
+  const cleanup = () => {
+    win.removeEventListener('afterprint', onAfterPrint);
+    window.removeEventListener('afterprint', onAfterPrint);
+    window.removeEventListener('blur', onBlur);
+    window.removeEventListener('focus', onFocus);
+    topMedia?.removeEventListener?.('change', onMedia);
+    frameMedia?.removeEventListener?.('change', onMedia);
+    timers.forEach((timer) => window.clearTimeout(timer));
+    window.clearTimeout(guard);
+    if (stopActivePrint === cleanup) stopActivePrint = undefined;
+  };
+
+  const finish = () => {
+    if (done) return;
+    done = true;
+    cleanup();
+    emit('printClosed');
+  };
+
+  const onAfterPrint = () => finish();
+  const onBlur = () => {
+    blurred = true;
+  };
+  const onFocus = () => {
+    // 忽略打印面板刚打开时的焦点；等窗口真正回到页面后再视为完成
+    if (!blurred && Date.now() - startedAt < 800) return;
+    timers.push(window.setTimeout(finish, 300));
+  };
+  const onMedia = (event: MediaQueryListEvent) => {
+    if (!event.matches) finish();
+  };
+
+  const topMedia = typeof window.matchMedia === 'function' ? window.matchMedia('print') : null;
+  const frameMedia = typeof win.matchMedia === 'function' ? win.matchMedia('print') : null;
+  const guard = window.setTimeout(cleanup, 5 * 60 * 1000);
+
+  win.addEventListener('afterprint', onAfterPrint);
+  window.addEventListener('afterprint', onAfterPrint);
+  window.addEventListener('blur', onBlur);
+  window.addEventListener('focus', onFocus);
+  topMedia?.addEventListener?.('change', onMedia);
+  frameMedia?.addEventListener?.('change', onMedia);
+  stopActivePrint = cleanup;
+
   try {
-    win.addEventListener('afterprint', () => emit('printClosed'), { once: true });
+    startedAt = Date.now();
     win.focus();
     win.print();
     return true;
   } catch {
+    cleanup();
     return false;
   }
 }
 
-defineExpose({ print, fitToOnePage });
+defineExpose({ print, fitToOnePage, refresh: onLoad });
 
 let stageObserver: ResizeObserver | undefined;
 
@@ -187,6 +254,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearTimeout(timer);
+  stopActivePrint?.();
   stageObserver?.disconnect();
 });
 </script>
@@ -413,5 +481,31 @@ onBeforeUnmount(() => {
   background: rgba(255, 255, 255, 0.85);
   padding: 0 4px;
   border-radius: 3px;
+}
+
+@media (max-width: 820px) {
+  .preview {
+    height: auto;
+  }
+
+  .preview-toolbar {
+    gap: 6px;
+  }
+
+  .zoom {
+    flex-wrap: wrap;
+  }
+
+  .zoom button {
+    min-width: 36px;
+    min-height: 40px;
+    font-size: 14px;
+  }
+
+  .stage {
+    flex: none;
+    overflow: visible;
+    padding: 12px;
+  }
 }
 </style>

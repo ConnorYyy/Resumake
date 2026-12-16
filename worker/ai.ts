@@ -23,10 +23,15 @@ const MAX_OUTPUT_CHARS = 1200;
 /** 太短的内容没有优化价值（例如只有一个职位名） */
 const MIN_INPUT_CHARS = 12;
 
-/** 单次请求超时。两次尝试 + 间隔 ≈ 25 秒，小于前端的 30 秒，避免前端先放弃。 */
+/**
+ * 单次请求超时。
+ *
+ * 主模型只试一次，失败立即切兜底模型：最坏 12s + 12s = 24s，
+ * 小于前端的 30s，避免主模型的重试把快速的兜底模型拖过前端超时线。
+ */
 const ATTEMPT_TIMEOUT_MS = 12_000;
 const RETRY_DELAY_MS = 700;
-const MAX_ATTEMPTS = 2;
+const MAX_ATTEMPTS = 1;
 
 export type RewriteStrength = 'light' | 'strong';
 
@@ -381,7 +386,7 @@ export async function handleAiRewrite(request: Request, env: AiEnv): Promise<Res
   let last: Attempt = { error: 'upstream_error', retryable: false };
   let usedModel = primaryModel;
 
-  // 主模型最多试两次；仍然失败就换备用模型再试一次
+  // 主模型只试一次；失败立即换备用模型，避免把兜底拖过前端 30s 超时
   for (const model of models) {
     usedModel = model;
     const attempts = model === primaryModel ? MAX_ATTEMPTS : 1;

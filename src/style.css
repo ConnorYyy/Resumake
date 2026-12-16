@@ -15,11 +15,34 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 html,
 body,
 #app {
   height: 100%;
   margin: 0;
+}
+
+/*
+ * 移动端：输入框统一 16px，避免 iOS 聚焦时自动放大页面；
+ * 页面改为文档流高度，让长表单可以正常整页滚动。
+ */
+@media (max-width: 820px) {
+  html,
+  body,
+  #app {
+    height: auto;
+    min-height: 100%;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 body {

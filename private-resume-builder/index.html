@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="/landing.css" />
 
     <meta property="og:type" content="article" />
-    <meta property="og:site_name" content="Resumake" />
+    <meta property="og:site_name" content="Resumake.online" />
     <meta property="og:title" content="Private Resume Builder — Your Data Never Leaves the Browser" />
     <meta property="og:description" content="No account, no database, no server copy. Your resume stays in your browser and the PDF is made locally." />
     <meta property="og:url" content="%SITE_URL%/private-resume-builder/" />
@@ -107,7 +107,7 @@
           "logo": { "@type": "ImageObject", "url": "%SITE_URL%/logo.svg" }
         },
         "datePublished": "2026-10-21",
-        "dateModified": "2026-10-28",
+        "dateModified": "2026-12-16",
         "image": "%SITE_URL%/og/og-private.jpg",
         "mainEntityOfPage": { "@type": "WebPage", "@id": "%SITE_URL%/private-resume-builder/" }
       }
@@ -146,6 +146,48 @@
         </div>
       </section>
 
+      <section class="block alt" id="glance">
+        <div class="container">
+          <div class="section-head">
+            <h2>Private resume builder at a glance</h2>
+          </div>
+          <div class="facts-wrap">
+            <table class="facts">
+              <tbody>
+                <tr>
+                  <th scope="row">What it is</th>
+                  <td>A free, browser-only resume builder at resumake.online.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Account</th>
+                  <td>Not required — no email, password or sign-up.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Where data lives</th>
+                  <td>Your browser's IndexedDB; no resume database on the server.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Upload</th>
+                  <td>Never, except the optional AI rewrite of up to 600 characters from one field.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Export</th>
+                  <td>ATS-friendly PDF, A4 or Letter, real text layer, no watermark.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Price</th>
+                  <td>$0, unlimited resumes and exports.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Best for</th>
+                  <td>Shared computers, sensitive job searches and privacy-conscious applicants.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section class="block" id="where">
         <div class="container">
           <div class="section-head">
@@ -159,14 +201,14 @@
             </article>
             <article class="answer">
               <h3>What exactly is stored, and where?</h3>
-              <p>It is 2 things: the resume content in IndexedDB, and the settings — template, language, layout — in the same browser profile for resumake.online.</p>
+              <p>Two things are stored: the resume content in IndexedDB, and the settings — template, language and layout — in the same browser profile for resumake.online.</p>
               <p>
                 If you open your browser's developer tools and clear site data, both are removed at once.
               </p>
             </article>
             <article class="answer">
               <h3>Does the PDF leave my device?</h3>
-              <p>It does not: 1 local print engine, 0 uploads. Your browser renders the page you see and saves the PDF straight to your downloads folder.</p>
+              <p>No. Your browser renders the page you see and saves the PDF straight to your downloads folder; nothing is uploaded.</p>
             </article>
             <article class="answer">
               <h3>What happens if I clear my browser data?</h3>
@@ -188,7 +230,7 @@
           <div class="answers">
             <article class="answer">
               <h3>Why does storing it locally matter?</h3>
-              <p>It is the most personal document you own — name, phone, email, city, employment history, education and often a photo. Uploading it creates 1 more copy you cannot delete.</p>
+              <p>It is the most personal document you own — name, phone, email, city, employment history, education and often a photo. Uploading it creates one more copy you cannot delete.</p>
               <p>
                 Breaches happen, databases get misconfigured, and "we may share data with partners" clauses are common.
                 The simplest way to reduce that risk is to never send the file anywhere in the first place.
@@ -277,6 +319,30 @@
           </ol>
         </div>
       </section>
+      <section class="block" id="shared-computer">
+        <div class="container">
+          <div class="section-head">
+            <h2>What is the most private resume builder for a shared computer?</h2>
+          </div>
+          <div class="answers">
+            <article class="answer">
+              <p>Resumake.online is built for shared and public computers: nothing is saved to an account, the resume stays in this browser's storage, and you can export the PDF without leaving a copy on a server.</p>
+              <ol>
+                <li>Open the <a href="/app/">editor</a> in a private or incognito window if you can.</li>
+                <li>Build the resume and click Export PDF; choose “Save as PDF” in the print dialog.</li>
+                <li>If you want to continue later, use Save backup to download the JSON file to your own device first.</li>
+                <li>Close the window or clear site data for resumake.online when you are done; the draft is removed with it.</li>
+              </ol>
+              <p>The optional AI improve button is the only request that sends text out of the browser: only the field you are editing, up to 600 characters.</p>
+            </article>
+            <article class="answer">
+              <h3>Related pages</h3>
+              <p><a href="/resume-builder-no-sign-up/">Resume builder with no sign-up</a> · <a href="/free-resume-builder-no-watermark/">Free, no watermark</a> · <a href="/ats-friendly-resume-builder/">ATS-friendly PDFs</a> · <a href="/finance-resume-template/">Finance resume template</a></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
 
       <section class="block" id="faq">
         <div class="container">
@@ -353,7 +419,7 @@
           <a href="/templates/">Templates</a> ·
           <a href="/resume-builder-no-sign-up/#no-email">No email</a>
         </span>
-        <span><a href="/app/">Editor</a> · <a href="/zh/">中文版</a> · <a href="https://github.com/ConnorYyy/Resumake" rel="noopener">GitHub</a></span>
+        <span><a href="/app/">Editor</a> · <a href="/zh/">中文版</a> · <a href="https://github.com/ConnorYyy/Resumake" rel="noopener">GitHub</a> · <span class="last-updated">Last updated 2026-12-16</span></span>
       </div>
     </footer>
     <script type="module" src="/src/landing.ts"></script>

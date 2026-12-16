@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="/landing.css" />
 
     <meta property="og:type" content="article" />
-    <meta property="og:site_name" content="Resumake" />
+    <meta property="og:site_name" content="Resumake.online" />
     <meta property="og:title" content="Privacy policy" />
     <meta property="og:description" content="Exactly what Resumake stores, what it never sends, and which third parties are involved: analytics, crash reports and the optional AI button." />
     <meta property="og:url" content="%SITE_URL%/privacy/" />
@@ -49,7 +49,7 @@
         "isPartOf": { "@id": "%SITE_URL%/#website" },
         "about": { "@id": "%SITE_URL%/#organization" },
         "datePublished": "2026-11-24",
-        "dateModified": "2026-11-24"
+        "dateModified": "2026-12-16"
       }
     </script>
     <script type="application/ld+json">
@@ -153,8 +153,21 @@
           </div>
           <div class="answers">
             <article class="answer">
-              <p>Page views are counted with Cloudflare Web Analytics, which sets no cookies and does not fingerprint visitors. In addition, the site records two anonymous counters — the editor was opened, a PDF was exported — by calling its own Worker; only the event name is recorded, never resume content.</p>
+              <p>Page views are counted with Cloudflare Web Analytics, which sets no cookies and does not fingerprint visitors. In addition, the site records anonymous event counters — such as the editor being opened, a preview being viewed, a PDF or HTML file being exported, AI rewrite use or failure, feedback being sent, and landing-page errors — by calling its own Worker. Only the event name, a fixed channel label derived from the referring site (search engine, AI assistant, social app or direct) and, when present, a short <code>?src=</code> source tag or an anonymous session ID on export events are recorded, never resume content. The referrer is reduced to that label in your browser, so the full address is never sent. The channel label, source tag and random session ID live only in the current tab's <code>sessionStorage</code> and are discarded when the tab closes; the session ID lets multiple exports from one visit be counted once.</p>
               <p>There is no Google Analytics, no advertising pixel, no cross-site tracking and no user identifier. That is also why you do not see a cookie banner: there are no tracking cookies to consent to.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="block alt" id="feedback">
+        <div class="container">
+          <div class="section-head">
+            <h2>Feedback</h2>
+          </div>
+          <div class="answers">
+            <article class="answer">
+              <p>If you use the feedback form, the message, the optional email address you enter and the page you came from are sent to our Worker and emailed to the site owner through Cloudflare Email Service so we can read and reply. Feedback is not stored in a database, and no IP address or browser details are attached to it.</p>
             </article>
           </div>
         </div>
@@ -221,7 +234,7 @@
           </div>
           <div class="answers">
             <article class="answer">
-              <p>This policy is dated 24 November 2026. If the data handling changes — for example a new third party — this page will be updated before the change ships, and the date above will move.</p>
+              <p>This policy is dated 16 December 2026. If the data handling changes — for example a new third party — this page will be updated before the change ships, and the date above will move.</p>
               <p>Questions or corrections: open an issue at <a href="https://github.com/ConnorYyy/Resumake/issues" rel="noopener">github.com/ConnorYyy/Resumake</a>.</p>
             </article>
           </div>
@@ -275,7 +288,7 @@
           <a href="/free-resume-builder-no-watermark/">No watermark</a> ·
           <a href="/ats-friendly-resume-builder/">ATS</a>
         </span>
-        <span><a href="/app/">Editor</a> · <a href="/zh/">中文版</a> · <a href="https://github.com/ConnorYyy/Resumake" rel="noopener">GitHub</a></span>
+        <span><a href="/app/">Editor</a> · <a href="/zh/">中文版</a> · <a href="https://github.com/ConnorYyy/Resumake" rel="noopener">GitHub</a> · <span class="last-updated">Last updated 2026-12-16</span></span>
       </div>
     </footer>
     <script type="module" src="/src/landing.ts"></script>

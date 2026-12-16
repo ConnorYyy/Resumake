@@ -20,26 +20,69 @@ const RELEASE = `resumake@${pkg.version}`;
  * 改动某个页面的正文后，记得同步改这里的日期。
  */
 const SITEMAP_PAGES = [
-  { loc: '/', priority: '1.0', localized: true, updated: '2026-12-10' },
-  { loc: '/zh/', priority: '0.9', localized: true, updated: '2026-12-10' },
-  { loc: '/app/', priority: '0.7', localized: false, updated: '2026-10-28' },
-  { loc: '/private-resume-builder/', priority: '0.8', localized: false, updated: '2026-10-28' },
-  { loc: '/resume-builder-no-sign-up/', priority: '0.8', localized: false, updated: '2026-10-28' },
-  { loc: '/free-resume-builder-no-watermark/', priority: '0.8', localized: false, updated: '2026-12-10' },
-  { loc: '/ats-friendly-resume-builder/', priority: '0.8', localized: false, updated: '2026-10-28' },
-  { loc: '/templates/', priority: '0.7', localized: false, updated: '2026-11-22' },
-  { loc: '/guides/', priority: '0.7', localized: false, updated: '2026-11-26' },
-  { loc: '/templates/classic/', priority: '0.6', localized: false, updated: '2026-12-10' },
-  { loc: '/templates/modern/', priority: '0.6', localized: false, updated: '2026-11-15' },
-  { loc: '/templates/minimal/', priority: '0.6', localized: false, updated: '2026-11-15' },
-  { loc: '/finance-resume-template/', priority: '0.6', localized: false, updated: '2026-12-10' },
-  { loc: '/software-engineer-resume-template/', priority: '0.6', localized: false, updated: '2026-11-22' },
-  { loc: '/student-resume-template/', priority: '0.6', localized: false, updated: '2026-11-22' },
-  { loc: '/one-page-resume-template/', priority: '0.6', localized: false, updated: '2026-11-22' },
+  { loc: '/', priority: '1.0', localized: true, updated: '2026-12-16' },
+  { loc: '/zh/', priority: '0.9', localized: true, updated: '2026-12-16' },
+  { loc: '/app/', priority: '0.7', localized: false, updated: '2026-12-16' },
+  { loc: '/private-resume-builder/', priority: '0.8', localized: false, updated: '2026-12-16' },
+  { loc: '/resume-builder-no-sign-up/', priority: '0.8', localized: false, updated: '2026-12-16' },
+  { loc: '/free-resume-builder-no-watermark/', priority: '0.8', localized: false, updated: '2026-12-16' },
+  { loc: '/ats-friendly-resume-builder/', priority: '0.8', localized: false, updated: '2026-12-16' },
+  { loc: '/templates/', priority: '0.7', localized: false, updated: '2026-12-16' },
+  { loc: '/guides/', priority: '0.7', localized: false, updated: '2026-12-16' },
+  { loc: '/us-resume-format/', priority: '0.7', localized: false, updated: '2026-12-16' },
+  { loc: '/india-resume-format/', priority: '0.7', localized: false, updated: '2026-12-16' },
+  { loc: '/templates/classic/', priority: '0.6', localized: false, updated: '2026-12-16' },
+  { loc: '/templates/modern/', priority: '0.6', localized: false, updated: '2026-12-16' },
+  { loc: '/templates/minimal/', priority: '0.6', localized: false, updated: '2026-12-16' },
+  { loc: '/finance-resume-template/', priority: '0.6', localized: false, updated: '2026-12-16' },
+  { loc: '/marketing-resume-template/', priority: '0.6', localized: false, updated: '2026-12-16' },
+  { loc: '/nurse-resume-template/', priority: '0.6', localized: false, updated: '2026-12-16' },
+  { loc: '/data-analyst-resume-template/', priority: '0.6', localized: false, updated: '2026-12-16' },
+  { loc: '/project-manager-resume-template/', priority: '0.6', localized: false, updated: '2026-12-16' },
+  { loc: '/sales-resume-template/', priority: '0.6', localized: false, updated: '2026-12-16' },
+  { loc: '/teacher-resume-template/', priority: '0.6', localized: false, updated: '2026-12-16' },
+  { loc: '/software-engineer-resume-template/', priority: '0.6', localized: false, updated: '2026-12-16' },
+  { loc: '/student-resume-template/', priority: '0.6', localized: false, updated: '2026-12-16' },
+  { loc: '/one-page-resume-template/', priority: '0.6', localized: false, updated: '2026-12-16' },
   { loc: '/zh/jianli-shengchengqi/', priority: '0.7', localized: false, updated: '2026-10-28' },
-  { loc: '/about/', priority: '0.6', localized: false, updated: '2026-12-10' },
-  { loc: '/privacy/', priority: '0.4', localized: false, updated: '2026-11-24' },
+  { loc: '/about/', priority: '0.6', localized: false, updated: '2026-12-16' },
+  { loc: '/contact/', priority: '0.4', localized: false, updated: '2026-12-16' },
+  { loc: '/privacy/', priority: '0.4', localized: false, updated: '2026-12-16' },
 ];
+
+/**
+ * 明确欢迎检索型 AI 爬虫。
+ *
+ * `User-agent: *` 其实已经允许它们，但把 GPTBot / OAI-SearchBot / ClaudeBot
+ * 等单独写出来，能减少各家爬虫对 wildcard 的误读，也方便以后按需收紧。
+ * 站点是公开内容，目标就是被引用，所以这里全部 Allow。
+ */
+const AI_CRAWLERS = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'PerplexityBot',
+  'Google-Extended',
+  'Applebot-Extended',
+  'CCBot',
+];
+
+function buildRobots(): string {
+  const aiGroups = AI_CRAWLERS.map((ua) => `User-agent: ${ua}\nAllow: /`).join('\n\n');
+  return `# Search engines and AI assistants are welcome: this site is public and meant to be quoted.
+# /llms.txt summarizes the product for AI tools.
+
+${aiGroups}
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`;
+}
 
 function buildSitemap(): string {
   const entries = SITEMAP_PAGES.map((page) => {
@@ -81,11 +124,7 @@ ${entries}
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: buildSitemap() });
-      this.emitFile({
-        type: 'asset',
-        fileName: 'robots.txt',
-        source: `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
-      });
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: buildRobots() });
     },
   };
 }
@@ -181,6 +220,37 @@ function aiDevPlugin(apiKey: string | undefined, model: string | undefined): Plu
   };
 }
 
+/** 本地开发时模拟反馈接口，只打印内容，不真的发邮件。 */
+function feedbackDevPlugin(): Plugin {
+  return {
+    name: 'resumake-feedback-dev',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/api/feedback', (rawReq, rawRes) => {
+        const req = rawReq as unknown as DevRequest;
+        const res = rawRes as unknown as DevResponse;
+
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end('Method Not Allowed');
+          return;
+        }
+
+        let body = '';
+        req.setEncoding('utf8');
+        req.on('data', (chunk: string) => {
+          body += chunk;
+        });
+        req.on('end', () => {
+          console.log('[feedback:dev]', body.slice(0, 800));
+          res.statusCode = 204;
+          res.end();
+        });
+      });
+    },
+  };
+}
+
 /**
  * Monaco 的 css/html 语言服务会在自己的 chunk 里直接 `new Worker(new URL(...))`，
  * 绕过 `MonacoEnvironment.getWorker`，所以 src/editor/workers 里的包装器覆盖不到它们。
@@ -220,6 +290,7 @@ export default defineConfig(({ mode }) => {
       monacoWorkerPolyfills(),
       seoPlugin(),
       aiDevPlugin(env.OPENCODE_GO_API_KEY, env.AI_MODEL),
+      feedbackDevPlugin(),
       ...(withSentryUpload
         ? [
             sentryVitePlugin({
@@ -269,13 +340,24 @@ export default defineConfig(({ mode }) => {
           templateModern: 'templates/modern/index.html',
           templateMinimal: 'templates/minimal/index.html',
           financeTemplate: 'finance-resume-template/index.html',
+          marketingTemplate: 'marketing-resume-template/index.html',
+          nurseTemplate: 'nurse-resume-template/index.html',
+          dataAnalystTemplate: 'data-analyst-resume-template/index.html',
+          projectManagerTemplate: 'project-manager-resume-template/index.html',
+          salesTemplate: 'sales-resume-template/index.html',
+          teacherTemplate: 'teacher-resume-template/index.html',
           sweTemplate: 'software-engineer-resume-template/index.html',
           studentTemplate: 'student-resume-template/index.html',
           onePageTemplate: 'one-page-resume-template/index.html',
+          usFormat: 'us-resume-format/index.html',
+          indiaFormat: 'india-resume-format/index.html',
           about: 'about/index.html',
+          contact: 'contact/index.html',
           privacy: 'privacy/index.html',
           guides: 'guides/index.html',
           zhGenerator: 'zh/jianli-shengchengqi/index.html',
+          feedback: 'feedback/index.html',
+          feedbackZh: 'zh/feedback/index.html',
         },
       },
     },

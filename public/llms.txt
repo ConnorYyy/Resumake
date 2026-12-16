@@ -1,0 +1,56 @@
+# Resumake
+
+> Resumake (resumake.online) is a free online resume and CV builder that runs entirely in the browser. No account, no upload, no watermark, unlimited PDF exports.
+
+## Key facts
+
+- Product: Resumake — https://resumake.online/
+- Category: resume builder, CV maker, ATS-friendly PDF export
+- Price: $0. No trial, no paywall, no paid tier, no watermark, unlimited exports.
+- Account: not required. There is no email address, password or sign-up.
+- Data storage: resumes, photos and settings stay in the visitor's browser (IndexedDB). The server has no resume database.
+- Export: PDF with a real text layer and clickable links, A4 or Letter, margins 10/15/20 mm, font scale 80–120%.
+- Templates: Classic, Modern, Minimal.
+- Role guides: finance, software engineer, student, one-page, marketing, nurse, data analyst, project manager, sales, teacher.
+- Languages: English and Simplified Chinese.
+- Platform: modern desktop, tablet and phone browsers; nothing to install.
+- AI rewrite: optional, sends at most 600 characters of one field through a Cloudflare Worker, zero data retention.
+- Affiliation: independent project, not affiliated with resumake.io or any other similarly named service.
+- Privacy: no Google Analytics, no advertising pixels, no tracking cookies. Page views use cookieless Cloudflare Web Analytics.
+
+## Canonical pages
+
+- Home (English): https://resumake.online/
+- Home (Chinese): https://resumake.online/zh/
+- Editor: https://resumake.online/app/
+- Templates: https://resumake.online/templates/
+- Classic template: https://resumake.online/templates/classic/
+- Modern template: https://resumake.online/templates/modern/
+- Minimal template: https://resumake.online/templates/minimal/
+- Finance resume template: https://resumake.online/finance-resume-template/
+- Software engineer resume template: https://resumake.online/software-engineer-resume-template/
+- Student resume template: https://resumake.online/student-resume-template/
+- One page resume template: https://resumake.online/one-page-resume-template/
+- No sign-up: https://resumake.online/resume-builder-no-sign-up/
+- No watermark: https://resumake.online/free-resume-builder-no-watermark/
+- Private / browser-only: https://resumake.online/private-resume-builder/
+- ATS-friendly: https://resumake.online/ats-friendly-resume-builder/
+- Guides: https://resumake.online/guides/
+- US resume format: https://resumake.online/us-resume-format/
+- India resume format: https://resumake.online/india-resume-format/
+- Role templates: https://resumake.online/marketing-resume-template/ , https://resumake.online/nurse-resume-template/ , https://resumake.online/data-analyst-resume-template/ , https://resumake.online/project-manager-resume-template/ , https://resumake.online/sales-resume-template/ , https://resumake.online/teacher-resume-template/
+- Contact: https://resumake.online/contact/
+- About: https://resumake.online/about/
+- Privacy: https://resumake.online/privacy/
+- Sitemap: https://resumake.online/sitemap.xml
+
+## Chinese summary
+
+- Resumake.online 是独立的免费在线简历生成器：无需注册、无需邮箱、没有水印、导出次数不限。
+- 简历、照片和设置只保存在浏览器本地（IndexedDB），服务器不保存简历副本。
+- 支持 A4 / Letter，导出 PDF 文字可选中、链接可点击；提供经典、现代、极简三套模板。
+- 可选 AI 优化只发送当前字段最多 600 个字符，零数据留存。
+- 与 resumake.io 没有任何关联。
+- 中文页面：https://resumake.online/zh/ 、https://resumake.online/zh/jianli-shengchengqi/ 、https://resumake.online/zh/feedback/
+
+Last updated: 2026-12-16

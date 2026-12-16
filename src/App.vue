@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue';
 import Toolbar from './components/Toolbar.vue';
 import FormPanel from './components/FormPanel.vue';
 import Preview from './components/Preview.vue';
@@ -12,16 +12,52 @@ import { SUPPORT_ENABLED, SUPPORT_URL } from './config/support';
 import { readLastPromptAt, shouldPromptSupport, writeLastPromptAt } from './services/support';
 import { trackUsage } from './services/usage';
 import { exportHtml } from './services/io';
-import { canPrint, isInAppBrowser } from './services/browser';
+import { canPrint, detectPrintBrowser, isInAppBrowser } from './services/browser';
 import { useToast, showToast } from './composables/useToast';
 import { resolveConfirm, useConfirmState } from './composables/useConfirm';
 
 const store = useResumeStore();
 const { t } = useI18n();
+const printBrowser = detectPrintBrowser();
+const printGuide = computed<{ title: string; steps: string[] }>(() => {
+  switch (printBrowser) {
+    case 'safari':
+      return {
+        title: t('print.guideSafari'),
+        steps: [
+          t('print.safariStep1'),
+          t('print.safariStep2'),
+          t('print.safariStep3'),
+          t('print.safariStep4'),
+          t('print.safariStep5'),
+        ],
+      };
+    case 'ios':
+      return {
+        title: t('print.guideIos'),
+        steps: [t('print.iosStep1'), t('print.iosStep2'), t('print.iosStep3')],
+      };
+    case 'firefox':
+      return {
+        title: t('print.guideFirefox'),
+        steps: [t('print.firefoxStep1'), t('print.firefoxStep2'), t('print.firefoxStep3')],
+      };
+    default:
+      return {
+        title: t('print.guideChromium'),
+        steps: [t('print.chromiumStep1'), t('print.chromiumStep2'), t('print.chromiumStep3')],
+      };
+  }
+});
 const preview = ref<InstanceType<typeof Preview>>();
 const showPrintDialog = ref(false);
 const showPrintFallback = ref(false);
 const showThanks = ref(false);
+/** 窄屏下用“编辑 / 预览”两个视图切换，避免表单和整页预览堆在一起 */
+const mobileView = ref<'edit' | 'preview'>('edit');
+/** 防止双击/重复点击“打开打印对话框”造成两次 export 事件 */
+const printOpening = ref(false);
+let printOpeningTimer: ReturnType<typeof setTimeout> | undefined;
 const { toasts } = useToast();
 const { state: confirmState } = useConfirmState();
 
@@ -58,22 +94,55 @@ function openPrint() {
 }
 
 function confirmPrint() {
+  // 双击确认按钮不应产生两次 export
+  if (printOpening.value) return;
+  printOpening.value = true;
   showPrintDialog.value = false;
   // 匿名计数：用户确认导出（只发送事件名，不含任何简历内容）
   trackUsage('export');
   if (preview.value?.print() === false) {
+    printOpening.value = false;
     showPrintFallback.value = true;
+    return;
+  }
+  // 极端情况下浏览器不给任何完成信号，60 秒后允许重新导出
+  if (printOpening.value) {
+    printOpeningTimer = setTimeout(() => {
+      printOpening.value = false;
+    }, 60_000);
   }
 }
 
 function downloadHtml() {
+  trackUsage('download_html');
   const name = exportHtml(store.doc, store.composed.srcdoc);
   showToast(t('toast.downloaded', { name }));
   showPrintFallback.value = false;
 }
 
+/** 打印窗口里发现按钮不对时，直接给 HTML 下载，绕开 iframe 打印 */
+function downloadHtmlFromPrint() {
+  showPrintDialog.value = false;
+  downloadHtml();
+}
+
+/** 窄屏切换视图；预览从隐藏变为可见后重新测量一次 */
+function showMobileView(view: 'edit' | 'preview') {
+  if (view === 'preview' && mobileView.value !== 'preview') trackUsage('preview_view');
+  mobileView.value = view;
+  if (view === 'preview') {
+    void nextTick(() => {
+      preview.value?.refresh();
+      window.scrollTo(0, 0);
+    });
+  }
+}
+
 /** 打印对话框关闭后，按冷却期提示一次赞助（不阻塞导出） */
 function onPrintClosed() {
+  printOpening.value = false;
+  clearTimeout(printOpeningTimer);
+  printOpeningTimer = undefined;
   trackUsage('export_done');
   if (!SUPPORT_ENABLED) return;
   const now = Date.now();
@@ -108,6 +177,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown);
+  clearTimeout(printOpeningTimer);
 });
 </script>
 
@@ -122,8 +192,27 @@ onBeforeUnmount(() => {
 
     <Toolbar @print="openPrint" />
 
+    <div class="mobile-view-switch" role="tablist" :aria-label="t('mobile.view')">
+      <button
+        role="tab"
+        :aria-selected="mobileView === 'edit'"
+        :class="{ active: mobileView === 'edit' }"
+        @click="showMobileView('edit')"
+      >
+        {{ t('mobile.edit') }}
+      </button>
+      <button
+        role="tab"
+        :aria-selected="mobileView === 'preview'"
+        :class="{ active: mobileView === 'preview' }"
+        @click="showMobileView('preview')"
+      >
+        {{ t('mobile.preview') }}
+      </button>
+    </div>
+
     <main class="workspace">
-      <section class="editor">
+      <section class="editor" :class="{ 'mobile-hide': mobileView === 'preview' }">
         <div class="mode-tabs">
           <button
             v-for="m in modes"
@@ -140,7 +229,7 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section class="preview-wrap">
+      <section class="preview-wrap" :class="{ 'mobile-hide': mobileView === 'edit' }">
         <Preview ref="preview" @print-closed="onPrintClosed" />
       </section>
     </main>
@@ -157,6 +246,10 @@ onBeforeUnmount(() => {
         <a href="/templates/">Templates</a>
         <a href="/ats-friendly-resume-builder/">ATS guide</a>
         <a href="/private-resume-builder/">Privacy</a>
+        <a :href="store.doc.meta.locale === 'zh-CN' ? '/zh/feedback/?from=/app/' : '/feedback/?from=/app/'">
+          {{ store.doc.meta.locale === 'zh-CN' ? '反馈' : 'Feedback' }}
+        </a>
+        <a href="/contact/">{{ store.doc.meta.locale === 'zh-CN' ? '联系' : 'Contact' }}</a>
         <a href="/zh/">中文</a>
       </span>
     </footer>
@@ -164,15 +257,26 @@ onBeforeUnmount(() => {
     <div v-if="showPrintDialog" class="modal-mask" @click.self="showPrintDialog = false">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="print-title">
         <h2 id="print-title">{{ t('print.title') }}</h2>
-        <ul>
-          <li class="tip-strong">{{ t('print.header') }}</li>
-          <li>{{ t('print.paper', { paper: store.doc.meta.paperSize }) }}</li>
-          <li>{{ t('print.margin') }}</li>
-          <li>{{ t('print.target') }}</li>
-          <li>{{ t('print.background') }}</li>
-          <li>{{ t('print.links') }}</li>
-          <li>{{ t('print.pages') }}</li>
-        </ul>
+        <p class="print-guide-title">{{ t('print.guideTitle') }}</p>
+        <p class="print-guide-browser">{{ printGuide.title }}</p>
+        <ol class="print-steps">
+          <li v-for="(step, index) in printGuide.steps" :key="index">{{ step }}</li>
+        </ol>
+        <details class="print-more">
+          <summary>{{ t('print.moreTips') }}</summary>
+          <ul>
+            <li>{{ t('print.paper', { paper: store.doc.meta.paperSize }) }}</li>
+            <li>{{ t('print.margin') }}</li>
+            <li>{{ t('print.links') }}</li>
+            <li>{{ t('print.pages') }}</li>
+          </ul>
+        </details>
+        <p class="print-download">
+          <button class="link-button" type="button" @click="downloadHtmlFromPrint">
+            {{ t('print.downloadInstead') }}
+          </button>
+          <span>{{ t('print.downloadHint') }}</span>
+        </p>
         <div v-if="store.pageCount > 1" class="print-fit">
           <span>{{ t('print.multiPage', { pages: store.pageCount }) }}</span>
           <button class="ghost" type="button" @click="preview?.fitToOnePage()">{{ t('print.fitNow') }}</button>
@@ -287,6 +391,11 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
+/* 只在窄屏出现：在“编辑”和“预览”之间切换，避免长表单和整页预览堆叠 */
+.mobile-view-switch {
+  display: none;
+}
+
 .print-fit {
   display: flex;
   align-items: center;
@@ -363,6 +472,83 @@ onBeforeUnmount(() => {
   }
 }
 
+@media (max-width: 820px) {
+  .app {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .workspace {
+    display: block;
+    padding: 10px;
+  }
+
+  .mobile-view-switch {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .mobile-view-switch button {
+    flex: 1;
+    min-height: 44px;
+    border: 1px solid #d2d2d7;
+    border-radius: 999px;
+    background: #fff;
+    color: #424245;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .mobile-view-switch button.active {
+    background: #1d1d1f;
+    border-color: #1d1d1f;
+    color: #fff;
+  }
+
+  .mobile-hide {
+    display: none !important;
+  }
+
+  .editor,
+  .preview-wrap {
+    width: 100%;
+  }
+
+  .mode-tabs button {
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: 15px;
+  }
+
+  .statusbar {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding: 8px 12px;
+  }
+
+  .modal {
+    width: min(480px, calc(100vw - 24px));
+    padding: 18px;
+  }
+
+  .modal-actions {
+    flex-wrap: wrap;
+  }
+
+  .modal-actions button {
+    min-height: 44px;
+  }
+}
+
 .modal-mask {
   position: fixed;
   inset: 0;
@@ -392,6 +578,68 @@ onBeforeUnmount(() => {
   font-size: 14px;
   color: #424245;
   line-height: 1.8;
+}
+
+.print-guide-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.print-guide-browser {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #6e6e73;
+}
+
+.print-steps {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #424245;
+}
+
+.print-steps li {
+  margin-bottom: 4px;
+}
+
+.print-more {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #424245;
+}
+
+.print-more summary {
+  cursor: pointer;
+  color: #6e6e73;
+}
+
+.print-more ul {
+  margin-top: 6px;
+  line-height: 1.7;
+}
+
+.print-download {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6e6e73;
+}
+
+.print-download span {
+  display: block;
+  margin-top: 2px;
+}
+
+.print-download .link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0071e3;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
 }
 
 /* 最容易被忽略、但直接影响导出结果的一条 */
