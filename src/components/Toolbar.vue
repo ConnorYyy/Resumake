@@ -6,6 +6,7 @@ import { FONT_SCALE_OPTIONS } from '../data/schema';
 import { validateResumeFile } from '../engine/validate';
 import { DATE_FORMATS, formatDate } from '../engine/date';
 import { exportHtml, exportJson, readJsonFile } from '../services/io';
+import { trackUsage } from '../services/usage';
 import { useI18n } from '../i18n';
 import { showToast } from '../composables/useToast';
 import { alertDialog, confirmDialog } from '../composables/useConfirm';
@@ -74,6 +75,12 @@ async function loadSample() {
 
 async function clearAll() {
   if (await confirmDialog({ message: t('confirm.clear'), danger: true })) store.clearAll();
+}
+
+async function stageNow() {
+  const ok = await store.saveNow();
+  trackUsage(ok ? 'draft_stage' : 'draft_stage_error');
+  showToast(ok ? t('toast.staged') : t('toast.stageFailed'));
 }
 
 function saveJson() {
@@ -207,6 +214,7 @@ async function onImportFile(event: Event) {
       >
         ↷
       </button>
+      <button class="ghost stage" @click="stageNow">{{ t('toolbar.stage') }}</button>
       <button class="ghost" @click="loadSample">{{ t('toolbar.sample') }}</button>
       <button class="ghost" @click="clearAll">{{ t('toolbar.clear') }}</button>
       <button class="ghost" @click="openImport">{{ t('toolbar.importJson') }}</button>
@@ -363,67 +371,6 @@ async function onImportFile(event: Event) {
   background: #fff;
 }
 
-@media (max-width: 820px) {
-  .toolbar {
-    padding: 8px 12px;
-    gap: 8px;
-  }
-
-  .brand {
-    font-size: 16px;
-  }
-
-  /* 设置项横排滚动，避免在手机上占掉大半屏高度 */
-  .settings {
-    width: 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 8px;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  .settings::-webkit-scrollbar {
-    display: none;
-  }
-
-  .settings label,
-  .settings .field {
-    flex: 0 0 auto;
-    font-size: 14px;
-  }
-
-  .settings select {
-    min-height: 40px;
-    font-size: 16px;
-    padding: 6px 8px;
-  }
-
-  .actions {
-    width: 100%;
-  }
-
-  .actions button {
-    min-height: 44px;
-    font-size: 14px;
-  }
-
-  .actions .ghost,
-  .actions .primary {
-    flex: 1 1 auto;
-  }
-
-  .template-menu {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-    top: auto;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-}
-
 select {
   padding: 4px 6px;
   border: 1px solid #d2d2d7;
@@ -462,5 +409,104 @@ select {
   border-color: #0071e3;
   color: #fff;
   font-weight: 600;
+}
+
+/* 暂存按钮高亮：浅蓝底 + 蓝色描边，与导出的实心主按钮区分开 */
+.actions .stage {
+  background: linear-gradient(135deg, #eaf4ff, #d8e9ff);
+  border-color: #0071e3;
+  color: #0059b3;
+  font-weight: 600;
+  box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.14);
+}
+
+.actions .stage:hover {
+  background: linear-gradient(135deg, #dcecff, #c4dfff);
+  box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.24);
+}
+
+@media (max-width: 820px) {
+  .toolbar {
+    padding: 8px 12px;
+    gap: 8px;
+    /* 移动端去掉毛玻璃，避免滚动卡顿，同时让 fixed 下拉菜单相对视口定位 */
+    background: #fff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .brand {
+    font-size: 16px;
+  }
+
+  /* 设置项横排滚动，避免在手机上占掉大半屏高度 */
+  .settings {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .settings::-webkit-scrollbar {
+    display: none;
+  }
+
+  .settings label,
+  .settings .field {
+    flex: 0 0 auto;
+    font-size: 14px;
+  }
+
+  .settings select {
+    min-height: 40px;
+    font-size: 16px;
+    padding: 6px 8px;
+  }
+
+  /* 操作按钮改为单行横向滚动，并把“暂存 / 导出 PDF”提到最前面可见 */
+  .actions {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .actions button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .actions .stage {
+    order: -2;
+  }
+
+  .actions .primary {
+    order: -1;
+  }
+
+  .template-menu {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    top: auto;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-height: 70vh;
+    overflow-y: auto;
+    z-index: 60;
+  }
 }
 </style>

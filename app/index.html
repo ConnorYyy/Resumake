@@ -105,45 +105,117 @@
         color: #1d1d1f;
       }
 
-      /* 编辑器下方的静态说明区（#app 之外，水合后仍保留） */
+      /* 桌面端：页面固定占满视口高度，只让编辑区和预览区各自内部滚动，避免外层页面滚动条。
+         窄屏（<=820px）沿用 style.css 的文档流布局，避免手机端无法整页滚动。 */
+      @media (min-width: 821px) {
+        html body {
+          height: 100%;
+          margin: 0;
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+        }
+        #app {
+          flex: 1 1 auto;
+          min-height: 0;
+        }
+        /* 覆盖 App.vue 中 .app { height: 100vh }，让编辑器填满 #app 剩余高度 */
+        #app > .app {
+          height: 100%;
+          min-height: 0;
+        }
+      }
+
+      /* 编辑器下方的静态说明区（#app 之外，水合后仍保留）。
+         折叠成底部一条细栏，展开时以浮层向上覆盖，不挤压编辑器高度；
+         全部文字与链接仍在 HTML 中，爬虫可读取。 */
       .app-about {
+        position: relative;
+        flex: 0 0 auto;
         border-top: 1px solid rgba(0, 0, 0, 0.08);
         background: #ffffff;
-        padding: 40px 24px 56px;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
       }
+      .app-about > summary {
+        padding: 5px 24px;
+        font-size: 12px;
+        line-height: 1.4;
+        color: #6e6e73;
+        cursor: pointer;
+        user-select: none;
+        list-style: none;
+        text-align: center;
+      }
+      .app-about > summary::-webkit-details-marker {
+        display: none;
+      }
+      .app-about > summary::after {
+        content: ' ▴';
+        font-size: 10px;
+      }
+      .app-about[open] > summary::after {
+        content: ' ▾';
+      }
+      .app-about > summary:hover {
+        color: #1d1d1f;
+      }
       .app-about-inner {
-        max-width: 760px;
-        margin: 0 auto;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 100%;
+        max-height: 60vh;
+        overflow: auto;
+        padding: 16px max(24px, calc((100vw - 1080px) / 2));
+        background: #ffffff;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px 32px;
+        max-width: none;
+      }
+      .app-about-item {
+        min-width: 0;
       }
       .app-about h2 {
-        margin: 26px 0 8px;
-        font-size: 15px;
+        margin: 0 0 4px;
+        font-size: 13px;
         font-weight: 600;
         color: #1d1d1f;
       }
-      .app-about h2:first-child {
-        margin-top: 0;
-      }
       .app-about p {
-        margin: 0 0 10px;
-        font-size: 13.5px;
-        line-height: 1.65;
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.55;
         color: #424245;
       }
       .app-about-links {
+        grid-column: 1 / -1;
         display: flex;
         flex-wrap: wrap;
-        gap: 8px 22px;
-        margin: 22px 0 0;
+        gap: 6px 20px;
+        margin: 2px 0 0;
         padding: 0;
         list-style: none;
-        font-size: 13.5px;
+        font-size: 12.5px;
       }
       .app-about-links a {
         color: #1d1d1f;
         text-decoration: none;
         border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+      }
+      @media (max-width: 760px) {
+        .app-about > summary {
+          padding: 10px 16px;
+          font-size: 13px;
+        }
+        .app-about-inner {
+          grid-template-columns: 1fr;
+          gap: 12px;
+          padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+          max-height: 65vh;
+        }
       }
     </style>
     <div id="app">
@@ -174,29 +246,36 @@
 
     <!--
       编辑器挂载后会替换 #app 的内容，所以这段说明放在 #app 之外：
-      渲染后的 DOM 里依然存在，Google/Bing 能看到，第一次来的访客向下滚动也能看到。
+      渲染后的 DOM 里依然存在，Google/Bing 能看到；默认折叠到底部细栏，点击可展开查看。
     -->
-    <footer class="app-about">
+    <details class="app-about">
+      <summary>About this editor</summary>
       <div class="app-about-inner">
-        <h2>What this editor does</h2>
-        <p>
-          A free resume editor that runs entirely in the browser. Pick one of three templates, fill in your details, and
-          export an A4 or Letter PDF with a real text layer — the kind applicant tracking systems can actually read.
-          There is no account, no email address and no paywall.
-        </p>
-        <h2>Where your resume is stored</h2>
-        <p>
-          Drafts are saved in this browser only, in IndexedDB, and the server keeps no copy — so there is no resume
-          database to leak. To move a resume to another device, download the JSON backup and import it there. The
-          optional AI improve button is the single exception: it sends at most 600 characters of the field you are
-          editing, and the result is not stored.
-        </p>
-        <h2>Exporting the PDF</h2>
-        <p>
-          Export opens your browser's print dialog. Keep the paper size and margins on default, turn off “Headers and
-          footers”, and choose “Save as PDF”. The file keeps selectable text and clickable links, and nothing is
-          watermarked.
-        </p>
+        <div class="app-about-item">
+          <h2>What this editor does</h2>
+          <p>
+            A free resume editor that runs entirely in the browser. Pick one of three templates, fill in your details,
+            and export an A4 or Letter PDF with a real text layer — the kind applicant tracking systems can actually
+            read. There is no account, no email address and no paywall.
+          </p>
+        </div>
+        <div class="app-about-item">
+          <h2>Where your resume is stored</h2>
+          <p>
+            Drafts are saved in this browser only, in IndexedDB, and the server keeps no copy — so there is no resume
+            database to leak. To move a resume to another device, download the JSON backup and import it there. The
+            optional AI improve button is the single exception: it sends at most 600 characters of the field you are
+            editing, and the result is not stored.
+          </p>
+        </div>
+        <div class="app-about-item">
+          <h2>Exporting the PDF</h2>
+          <p>
+            Export opens your browser's print dialog. Keep the paper size and margins on default, turn off “Headers and
+            footers”, and choose “Save as PDF”. The file keeps selectable text and clickable links, and nothing is
+            watermarked.
+          </p>
+        </div>
         <ul class="app-about-links">
           <li><a href="/templates/">Resume templates compared</a></li>
           <li><a href="/ats-friendly-resume-builder/">What makes a PDF ATS-friendly</a></li>
@@ -206,7 +285,7 @@
           <li><a href="/free-resume-builder-no-watermark/">Free, with no watermark</a></li>
         </ul>
       </div>
-    </footer>
+    </details>
     <script type="module" src="/src/main.ts"></script>
 
     <!-- Cloudflare Web Analytics：无 Cookie、不跨站追踪、不采集个人信息。

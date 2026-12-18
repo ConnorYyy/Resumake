@@ -34,7 +34,7 @@
 
 渠道是固定标签（`chatgpt`、`google`、`bing`、`wechat`、`direct`、`internal`、`other` 等），完整来源地址不会离开浏览器。会话 ID 是 12 位随机十六进制串，只存在当前标签页的 `sessionStorage`，关闭标签页即失效；不含姓名、邮箱或简历内容，只用于把同一次访问里的多次导出归到一起。来源标签用于把社群/目录等 `?src=` 分享流量归因；不带 `?src=` 的访问不会带来源段。渠道、来源和会话 ID 都存在当前标签页的 `sessionStorage`（`resumake.channel`、`resumake.src`、`resumake.session`），关闭标签页即清除。
 
-`usage-daily.csv` 保存按事件名的总量；`usage-channels.csv` 保存 `date,event,channel,source,count` 的明细（`source` 为空表示没有 `?src=`），用于回答「哪个入口和哪个分享来源带来了编辑和导出」；旧的四列行在读取时会按空来源兼容。`preview_view`、`download_html`、`ai_success`、`feedback_sent` 等新事件记录在 `usage-channels.csv`。渠道白名单在 `worker/index.ts` 与 `src/services/usage.ts` 中各有一份，改动时需要同步。
+`usage-daily.csv` 保存按事件名的总量；`usage-channels.csv` 保存 `date,event,channel,source,count` 的明细（`source` 为空表示没有 `?src=`），用于回答「哪个入口和哪个分享来源带来了编辑和导出」；旧的四列行在读取时会按空来源兼容。`preview_view`、`download_html`、`ai_success`、`feedback_sent`、`draft_stage`、`draft_stage_error` 等新事件记录在 `usage-channels.csv`。渠道白名单在 `worker/index.ts` 与 `src/services/usage.ts` 中各有一份，改动时需要同步。
 
 ## 解读注意
 

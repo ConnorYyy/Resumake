@@ -111,6 +111,11 @@ p {
   color: var(--text);
 }
 
+/* 导航里的按钮链接保持白字，避免被 .nav a 的深色文字覆盖 */
+.nav a.btn {
+  color: #fff;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;

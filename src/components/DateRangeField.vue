@@ -50,6 +50,20 @@ const { t } = useI18n();
 }
 
 @media (max-width: 820px) {
+  .date-range {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .dash {
+    display: none;
+  }
+
+  .date-range :deep(.date-field) {
+    width: 100%;
+  }
+
   .present {
     min-height: 44px;
     font-size: 15px;

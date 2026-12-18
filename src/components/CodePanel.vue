@@ -159,4 +159,25 @@ async function resetCss() {
 .editor-pane {
   height: 100%;
 }
+
+@media (max-width: 820px) {
+  .code-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .tabs button,
+  .ghost {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .editor-wrap {
+    min-height: 0;
+  }
+}
 </style>

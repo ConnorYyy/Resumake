@@ -492,6 +492,11 @@ onBeforeUnmount(() => {
     gap: 6px;
   }
 
+  .page-cta {
+    min-height: 40px;
+    padding: 6px 12px;
+  }
+
   .zoom {
     flex-wrap: wrap;
   }
@@ -504,8 +509,16 @@ onBeforeUnmount(() => {
 
   .stage {
     flex: none;
-    overflow: visible;
+    /* 放大预览时在预览区内部横向滚动，避免整页出现横向滚动条 */
+    overflow-x: auto;
+    overflow-y: hidden;
     padding: 12px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .paper-zoom {
+    margin: 0 auto;
   }
 }
 </style>

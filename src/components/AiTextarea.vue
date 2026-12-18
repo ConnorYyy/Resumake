@@ -196,33 +196,6 @@ function messageFor(code: AiErrorCode): string {
   padding-bottom: 6px;
 }
 
-@media (max-width: 820px) {
-  .ai-field textarea {
-    min-height: 120px;
-    padding: 10px 12px 42px;
-    font-size: 16px;
-  }
-
-  .ai-field.no-ai textarea {
-    padding-bottom: 12px;
-  }
-
-  .ai-trigger {
-    height: 32px;
-    padding: 0 12px 0 10px;
-    font-size: 12.5px;
-  }
-
-  .ai-panel {
-    font-size: 14px;
-  }
-
-  .ai-actions button {
-    min-height: 40px;
-    font-size: 14px;
-  }
-}
-
 .ai-trigger {
   position: absolute;
   right: 8px;
@@ -346,5 +319,37 @@ function messageFor(code: AiErrorCode): string {
 
 .ai-error {
   color: #d70015;
+}
+
+@media (max-width: 820px) {
+  .ai-field textarea {
+    min-height: 120px;
+    padding: 10px 12px 46px;
+    font-size: 16px;
+  }
+
+  .ai-field.no-ai textarea {
+    padding-bottom: 12px;
+  }
+
+  .ai-trigger {
+    height: 34px;
+    padding: 0 13px 0 11px;
+    font-size: 13px;
+  }
+
+  .ai-panel {
+    font-size: 14px;
+  }
+
+  .ai-actions {
+    flex-wrap: wrap;
+  }
+
+  .ai-actions button {
+    min-height: 40px;
+    padding: 6px 16px;
+    font-size: 14px;
+  }
 }
 </style>

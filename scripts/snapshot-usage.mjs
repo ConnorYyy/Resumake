@@ -47,6 +47,8 @@ const EVENT_NAMES = new Set([
   'download_html',
   'ai_success',
   'feedback_sent',
+  'draft_stage',
+  'draft_stage_error',
 ]);
 
 if (!TOKEN) {

@@ -321,4 +321,53 @@ onBeforeUnmount(() => {
   border-color: #0071e3;
   color: #fff;
 }
+
+@media (max-width: 820px) {
+  .trigger {
+    min-height: 40px;
+    font-size: 14px;
+  }
+
+  /* 移动端设置栏是横向滚动容器，绝对定位的下拉会被裁切：
+     改为相对视口定位的底部菜单（Toolbar 移动端已移除 backdrop-filter） */
+  .menu {
+    position: fixed;
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 60;
+    min-width: 0;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 6px;
+    border-radius: 14px;
+  }
+
+  .menu li {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+
+  .dialog {
+    width: min(420px, calc(100vw - 24px));
+    padding: 18px;
+  }
+
+  .numbers input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .actions button {
+    min-height: 44px;
+    padding: 8px 18px;
+    font-size: 14px;
+  }
+}
 </style>

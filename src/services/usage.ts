@@ -28,7 +28,9 @@ export type UsageEvent =
   | 'preview_view'
   | 'download_html'
   | 'ai_success'
-  | 'feedback_sent';
+  | 'feedback_sent'
+  | 'draft_stage'
+  | 'draft_stage_error';
 
 /** 入口渠道，必须与 worker/index.ts 的 ALLOWED_EVENT_CHANNELS 保持一致。 */
 export type UsageChannel =

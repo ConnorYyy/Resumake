@@ -96,7 +96,8 @@ export const useResumeStore = defineStore('resume', () => {
 
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
-  async function persist() {
+  async function persist(): Promise<boolean> {
+    saveTimer = undefined;
     saveStatus.value = 'saving';
     try {
       const now = new Date().toISOString();
@@ -105,9 +106,11 @@ export const useResumeStore = defineStore('resume', () => {
       await dbSet(STORAGE_KEY, snapshot);
       savedAt.value = now;
       saveStatus.value = 'saved';
+      return true;
     } catch (err) {
       saveStatus.value = 'error';
       reportIssue('storage-write', err);
+      return false;
     }
   }
 
@@ -115,7 +118,23 @@ export const useResumeStore = defineStore('resume', () => {
     if (!loaded.value) return;
     clearTimeout(saveTimer);
     saveStatus.value = 'saving';
-    saveTimer = setTimeout(persist, SAVE_DELAY);
+    saveTimer = setTimeout(() => void persist(), SAVE_DELAY);
+  }
+
+  /** 立即保存到 IndexedDB（跳过自动保存的防抖等待） */
+  async function saveNow(): Promise<boolean> {
+    if (!loaded.value) return false;
+    if (saveTimer !== undefined) {
+      clearTimeout(saveTimer);
+      saveTimer = undefined;
+    }
+    return persist();
+  }
+
+  /** 仅在有等待中的防抖保存时立即落盘（页面隐藏/关闭时用，避免多余写入） */
+  async function flushPending(): Promise<boolean> {
+    if (saveTimer === undefined) return false;
+    return saveNow();
   }
 
   watch(doc, scheduleSave, { deep: true });
@@ -355,6 +374,8 @@ export const useResumeStore = defineStore('resume', () => {
     canUndo,
     canRedo,
     init,
+    saveNow,
+    flushPending,
     setTemplate,
     setLocale,
     setDateFormat,

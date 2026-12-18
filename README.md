@@ -142,7 +142,7 @@ HSTS **没有** 加 `preload`：它需要向浏览器厂商提交名单，且移
 
 访问量统计使用 **Cloudflare Web Analytics**：无 Cookie、不跨站追踪、不采集个人信息，只提供聚合的页面浏览量。脚本标签直接写在 `index.html`、`zh/index.html`、`app/index.html` 里，删掉那段 `<script>` 即可彻底关闭统计。
 
-功能使用计数（`editor_open` / `export` / `export_done` / `ai_use` / `ai_error` / `landing_error`）由 `worker/index.ts` 处理：前端以 `POST /api/event/<事件名>` 的形式发送，Worker 校验白名单后返回 204，**请求本身即被 Cloudflare 边缘统计记录**。只上报事件名，**不含简历内容、Cookie 或任何身份标识**，数据留在自己的 Cloudflare 账号内，不经过第三方，也不需要数据库。前端发送逻辑见 `src/services/usage.ts`，本地开发（非 PROD）不发送。想关闭：移除 `trackUsage()` 调用即可（Worker 中没有命中事件路径时会照常回落静态资源）。
+功能使用计数（如 `editor_open` / `draft_stage` / `draft_stage_error` / `export` / `export_done` / `ai_use` / `ai_error` / `landing_error` / `preview_view` / `ai_success` / `feedback_sent`）由 `worker/index.ts` 处理：前端以 `POST /api/event/<事件名>` 的形式发送，Worker 校验白名单后返回 204，**请求本身即被 Cloudflare 边缘统计记录**。只上报事件名，**不含简历内容、Cookie 或任何身份标识**，数据留在自己的 Cloudflare 账号内，不经过第三方，也不需要数据库。前端发送逻辑见 `src/services/usage.ts`，本地开发（非 PROD）不发送。想关闭：移除 `trackUsage()` 调用即可（Worker 中没有命中事件路径时会照常回落静态资源）。
 
 ## 浏览器兼容
 

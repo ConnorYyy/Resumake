@@ -79,6 +79,18 @@ describe('worker 路由', () => {
     expect(calls).toEqual([]);
   });
 
+  it('新增的手动暂存事件也在白名单内', async () => {
+    const { env, calls } = makeEnv();
+    for (const name of ['draft_stage', 'draft_stage_error']) {
+      const res = await worker.fetch(
+        new Request(`https://resumake.online/api/event/${name}`, { method: 'POST' }),
+        env,
+      );
+      expect(res.status).toBe(204);
+    }
+    expect(calls).toEqual([]);
+  });
+
   it('带渠道后缀的事件返回 204', async () => {
     const { env, calls } = makeEnv();
     for (const channel of ['direct', 'chatgpt', 'google', 'wechat', 'internal']) {

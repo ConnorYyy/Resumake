@@ -665,6 +665,12 @@ textarea:focus {
     height: auto;
     overflow: visible;
     padding-right: 0;
+    padding-bottom: 12px;
+  }
+
+  .section-title {
+    min-height: 44px;
+    font-size: 16px;
   }
 
   .grid {

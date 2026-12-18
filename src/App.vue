@@ -168,15 +168,28 @@ function onKeydown(event: KeyboardEvent) {
   else store.undo();
 }
 
+/** 页面隐藏/关闭前，把尚未落盘的防抖保存立即写入 IndexedDB */
+function flushOnHide() {
+  if (document.visibilityState === 'hidden') void store.flushPending();
+}
+
+function flushOnPageHide() {
+  void store.flushPending();
+}
+
 onMounted(() => {
   store.init();
   window.addEventListener('keydown', onKeydown);
+  document.addEventListener('visibilitychange', flushOnHide);
+  window.addEventListener('pagehide', flushOnPageHide);
   // 匿名计数：编辑器真正挂载（只发送事件名）
   trackUsage('editor_open');
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown);
+  document.removeEventListener('visibilitychange', flushOnHide);
+  window.removeEventListener('pagehide', flushOnPageHide);
   clearTimeout(printOpeningTimer);
 });
 </script>
@@ -223,7 +236,7 @@ onBeforeUnmount(() => {
             {{ t(m.label) }}
           </button>
         </div>
-        <div class="editor-body">
+        <div class="editor-body" :class="{ 'code-mode': store.mode === 'code' }">
           <FormPanel v-if="store.mode === 'form'" />
           <CodePanel v-else />
         </div>
@@ -764,6 +777,52 @@ onBeforeUnmount(() => {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* 移动端补充：放在末尾确保覆盖前面同优先级的桌面规则 */
+@media (max-width: 820px) {
+  .workspace {
+    padding: 8px;
+  }
+
+  .mode-tabs {
+    padding-bottom: 6px;
+  }
+
+  /* 高级编辑模式需要明确的编辑器高度，否则 Monaco 在文档流布局下会塌陷 */
+  .editor-body.code-mode {
+    height: 65vh;
+    height: 65dvh;
+    min-height: 360px;
+  }
+
+  .mobile-view-switch {
+    background: #fff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .statusbar {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .modal {
+    width: calc(100vw - 24px);
+    padding: 18px;
+  }
+
+  .print-steps {
+    padding-left: 18px;
+  }
+
+  .toasts {
+    width: calc(100vw - 24px);
+    bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .toast {
+    text-align: center;
   }
 }
 </style>

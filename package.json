@@ -13,7 +13,6 @@
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy"
   },
-  "license": "MIT",
   "dependencies": {
     "@sentry/vue": "^11.7.0",
     "monaco-editor": "^0.57.0",
