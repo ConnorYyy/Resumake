@@ -17,7 +17,7 @@ date,event,channel,source,count
 2026-12-11,landing_error,unknown,,1
 2026-12-12,ai_error,chatgpt,,2
 2026-12-12,ai_use,chatgpt,,2
-2026-12-12,editor_open,chatgpt,,4
+2026-12-12,editor_open,chatgpt,,3
 2026-12-12,editor_open,direct,,6
 2026-12-12,export_done,chatgpt,,5
 2026-12-12,export,chatgpt,,5
@@ -66,8 +66,14 @@ date,event,channel,source,count
 2026-12-17,export,direct,,4
 2026-12-17,preview_view,direct,,1
 2026-12-18,draft_stage_error,direct,,1
+2026-12-18,draft_stage,chatgpt,,7
 2026-12-18,draft_stage,direct,,1
-2026-12-18,editor_open,chatgpt,,2
-2026-12-18,editor_open,direct,,2
-2026-12-18,export_done,chatgpt,,2
-2026-12-18,export,chatgpt,,2
+2026-12-18,editor_open,chatgpt,,4
+2026-12-18,editor_open,direct,,4
+2026-12-18,export_done,chatgpt,,3
+2026-12-18,export_done,direct,,6
+2026-12-18,export,chatgpt,,3
+2026-12-18,export,direct,,6
+2026-12-19,editor_open,chatgpt,,1
+2026-12-19,editor_open,direct,,1
+2026-12-19,preview_view,direct,,1
