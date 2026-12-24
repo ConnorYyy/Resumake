@@ -59,11 +59,11 @@ date,event,channel,source,count
 2026-12-17,ai_success,direct,,2
 2026-12-17,ai_use,chatgpt,,2
 2026-12-17,ai_use,direct,,2
-2026-12-17,editor_open,chatgpt,,3
-2026-12-17,editor_open,direct,,11
+2026-12-17,editor_open,chatgpt,,1
+2026-12-17,editor_open,direct,,7
 2026-12-17,editor_open,google,,1
-2026-12-17,export_done,direct,,4
-2026-12-17,export,direct,,4
+2026-12-17,export_done,direct,,3
+2026-12-17,export,direct,,3
 2026-12-17,preview_view,direct,,1
 2026-12-18,draft_stage_error,direct,,1
 2026-12-18,draft_stage,chatgpt,,7
@@ -95,3 +95,10 @@ date,event,channel,source,count
 2026-12-22,export_done,direct,,3
 2026-12-22,export,direct,,3
 2026-12-23,editor_open,direct,,1
+2026-12-23,editor_open,internal,,1
+2026-12-23,export_done,internal,,10
+2026-12-23,export,internal,,11
+2026-12-24,editor_open,direct,,2
+2026-12-24,editor_open,google,,1
+2026-12-24,export_done,direct,,2
+2026-12-24,export,direct,,2
