@@ -78,7 +78,7 @@ date,event,channel,source,count
 2026-12-19,draft_stage,direct,,4
 2026-12-19,editor_open,bing,,3
 2026-12-19,editor_open,chatgpt,,1
-2026-12-19,editor_open,direct,,5
+2026-12-19,editor_open,direct,,3
 2026-12-19,editor_open,google,,1
 2026-12-19,export,bing,,1
 2026-12-19,preview_view,direct,,1
@@ -112,4 +112,6 @@ date,event,channel,source,count
 2026-12-24,export,chatgpt,,2
 2026-12-24,export,direct,,2
 2026-12-24,export,google,,2
-2026-12-25,editor_open,direct,,1
+2026-12-25,draft_stage,direct,,1
+2026-12-25,editor_open,chatgpt,,1
+2026-12-25,editor_open,direct,,5
