@@ -115,3 +115,9 @@ date,event,channel,source,count
 2026-12-25,draft_stage,direct,,1
 2026-12-25,editor_open,chatgpt,,1
 2026-12-25,editor_open,direct,,5
+2026-12-26,editor_open,direct,,4
+2026-12-26,editor_open,internal,,1
+2026-12-26,export_done,direct,,2
+2026-12-26,export,direct,,2
+2026-12-27,editor_open,direct,,1
+2026-12-27,editor_open,internal,,1
