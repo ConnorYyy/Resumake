@@ -148,3 +148,4 @@ date,event,channel,source,count
 2026-12-31,editor_open,internal,,1
 2026-12-31,export_done,direct,,2
 2026-12-31,export,direct,,2
+2027-01-01,editor_open,direct,,1
